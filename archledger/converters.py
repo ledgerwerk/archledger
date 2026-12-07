@@ -31,6 +31,7 @@ class ConversionResult:
 class BuildResult:
     assembled_path: Path
     outputs: tuple[ConversionResult, ...]
+    git_diff_stat: str | None = None
 
 
 def convert_assembled_document(
@@ -41,6 +42,7 @@ def convert_assembled_document(
     requested_formats: tuple[OutputFormat, ...],
     *,
     output: Path | None = None,
+    git_diff_stat: str | None = None,
 ) -> BuildResult:
     if output is not None and len(requested_formats) != 1:
         raise RenderError("Use --output only when building a single format.")
@@ -100,7 +102,11 @@ def convert_assembled_document(
         if not config.build_keep_intermediate:
             for path in cleanup_paths:
                 path.unlink(missing_ok=True)
-    return BuildResult(assembled_path=assembly.output_path, outputs=tuple(outputs))
+    return BuildResult(
+        assembled_path=assembly.output_path,
+        outputs=tuple(outputs),
+        git_diff_stat=git_diff_stat,
+    )
 
 
 def _build_native_output(

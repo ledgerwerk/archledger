@@ -9,6 +9,8 @@ archledger build --format asciidoc
 
 `[build].default_output_dir` is relative to the project root. Stable settings are stored in `.ledger/archledger/config.toml`, while profile sections and state are relative to `.ledger/archledger/data`.
 
+When the project is inside a Git worktree, the build result also reports the current unstaged `git diff --stat` summary. The summary is available as `git_diff_stat` in JSON output and is omitted when Git is unavailable or the workspace is clean.
+
 ## Converter-backed exports
 
 - Markdown source uses `pandoc` for HTML, DOCX, RST, Textile, PDF, and AsciiDoc.

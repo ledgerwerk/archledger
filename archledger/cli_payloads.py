@@ -592,6 +592,7 @@ def _display_ledger_number(number: int, id_format: LedgerIdFormat) -> str:
 def build_result_payload(result: BuildResult) -> dict[str, object]:
     return {
         "assembled_path": str(result.assembled_path),
+        "git_diff_stat": result.git_diff_stat,
         "outputs": [
             {
                 "format": output_result.format,

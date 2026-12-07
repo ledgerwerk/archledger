@@ -70,8 +70,7 @@ def _module_name(path: Path) -> str:
     """Derive dotted module name from a source path."""
     rel = path.relative_to(Path(__file__).resolve().parent.parent)
     parts = list(rel.parts)
-    if parts[-1].endswith(".py"):
-        parts[-1] = parts[-1][:-3]
+    parts[-1] = parts[-1].removesuffix(".py")
     if parts[-1] == "__init__":
         parts = parts[:-1]
     return ".".join(parts)
@@ -93,9 +92,8 @@ def _imports_in_file(path: Path) -> list[tuple[str, int]]:
         if isinstance(node, ast.Import):
             for alias in node.names:
                 imports.append((alias.name, node.lineno))
-        elif isinstance(node, ast.ImportFrom):
-            if node.module:
-                imports.append((node.module, node.lineno))
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imports.append((node.module, node.lineno))
     return imports
 
 

@@ -20,9 +20,12 @@ result:
   build directory.
 source_refs:
   - archledger/cli.py
-  - tests/test_repository_cli.py
+  - archledger/render.py
+  - archledger/source_tracking.py
+  - tests/test_build.py
+  - tests/test_source_tracking.py
 kind: runtime
-version: 1
+version: 3
 ---
 
 1. CLI resolves the project config and constructs a Repository.
@@ -31,4 +34,5 @@ version: 1
 4. Assembly layer writes the native-format assembled document to the build directory.
 5. Converter layer computes a conversion plan for each requested non-native format.
 6. For native format: file copy. For pandoc-based: invoke pandoc with the appropriate input/output format. For asciidoctor-based: invoke asciidoctor or asciidoctor-pdf directly, or via DocBook intermediate.
-7. Results are reported as JSON or human-readable output.
+7. Source tracking collects the current unstaged Git diff summary when Git is available.
+8. Results are reported as JSON or human-readable output, including the Git diff summary when one exists.

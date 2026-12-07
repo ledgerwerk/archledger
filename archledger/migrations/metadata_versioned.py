@@ -118,6 +118,6 @@ class MetadataVersionedHandler:
         }
 
 
-from archledger.migrations.registry import register_handler  # noqa: E402
+from archledger.migrations.registry import register_handler
 
 register_handler(MetadataVersionedHandler())

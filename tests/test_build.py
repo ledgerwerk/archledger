@@ -520,6 +520,7 @@ def test_build_json_output(tmp_path: Path) -> None:
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
     assert payload["command"] == "build"
+    assert "git_diff_stat" in payload["result"]
 
 
 def test_legacy_markdown_project_still_builds_markdown(tmp_path: Path) -> None:

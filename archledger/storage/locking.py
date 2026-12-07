@@ -6,7 +6,6 @@ All state-producing or mutating commands must acquire this lock.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 from filelock import FileLock, Timeout
 
@@ -62,7 +61,7 @@ class WriteGuard:
         self.acquire()
         return self
 
-    def __exit__(self, *args: Any) -> None:
+    def __exit__(self, *args: object) -> None:
         self.release()
 
 

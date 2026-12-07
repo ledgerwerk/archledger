@@ -225,10 +225,12 @@ class ProjectLayoutHandler:
                             "legacy_config_uuid": legacy_uuid,
                             "remediation": [
                                 "Review the project identity evidence.",
-                                "If this Archledger belongs to the current"
-                                " shared project, run"
-                                " 'archledger migrate plan project-layout"
-                                " --identity-policy adopt-project'.",
+                                (
+                                    "If this Archledger belongs to the current"
+                                    " shared project, run"
+                                    " 'archledger migrate plan project-layout"
+                                    " --identity-policy adopt-project'."
+                                ),
                                 "Do not move files manually.",
                             ],
                         },
@@ -379,6 +381,6 @@ class ProjectLayoutHandler:
 
 
 # Register the handler
-from archledger.migrations.registry import register_handler  # noqa: E402
+from archledger.migrations.registry import register_handler
 
 register_handler(ProjectLayoutHandler())

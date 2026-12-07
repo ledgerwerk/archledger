@@ -84,15 +84,15 @@ __all__ = [
 # Deprecated compatibility wrappers (migration-only)
 # ---------------------------------------------------------------------------
 
-import sys  # noqa: E402
-from collections.abc import Mapping  # noqa: E402
-from typing import Any, cast  # noqa: E402
-from uuid import uuid4  # noqa: E402
+import sys
+from collections.abc import Mapping
+from typing import Any, cast
+from uuid import uuid4
 
-from tomlkit import dumps, parse, table  # noqa: E402
-from tomlkit.toml_document import TOMLDocument  # noqa: E402
+from tomlkit import dumps, parse, table
+from tomlkit.toml_document import TOMLDocument
 
-from archledger.storage.common import write_text_atomic  # noqa: E402
+from archledger.storage.common import write_text_atomic
 
 if sys.version_info >= (3, 11):
     pass

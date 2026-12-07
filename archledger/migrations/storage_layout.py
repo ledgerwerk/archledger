@@ -122,8 +122,10 @@ class StorageLayoutHandler:
                     "recovery_capability": "manual-intervention",
                     "reason_code": "ledgercore_executor_unavailable",
                     "remediation": [
-                        "Install a Ledgercore release with schema-3 execution "
-                        "and hooks.",
+                        (
+                            "Install a Ledgercore release with schema-3 execution "
+                            "and hooks."
+                        ),
                         "Keep the current topology and do not move data manually.",
                     ],
                 }
@@ -260,6 +262,6 @@ class StorageLayoutHandler:
         }
 
 
-from archledger.migrations.registry import register_handler  # noqa: E402
+from archledger.migrations.registry import register_handler
 
 register_handler(StorageLayoutHandler())

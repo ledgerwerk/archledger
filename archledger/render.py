@@ -11,6 +11,7 @@ from archledger.formats import (
 )
 from archledger.model import native_output_format_for_source_format
 from archledger.repository import ArchitectureRepository
+from archledger.source_tracking import git_diff_stat
 
 
 def build_document(
@@ -69,4 +70,5 @@ def build_document(
         assembly,
         requested_formats,
         output=output,
+        git_diff_stat=git_diff_stat(repo.paths.workspace_root),
     )

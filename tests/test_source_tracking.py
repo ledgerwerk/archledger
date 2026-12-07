@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from archledger.errors import StorageError
 from archledger.repository import ArchitectureRepository
 from archledger.source_tracking import (
     diff_source_states,
+    git_diff_stat,
     resolve_impacts,
     scan_workspace,
 )
@@ -19,6 +21,28 @@ from archledger.storage.paths import resolve_project_paths
 from archledger.storage.source_state import read_source_state, write_source_state
 
 runner = CliRunner()
+
+
+def test_git_diff_stat_reports_unstaged_changes(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
+        check=True,
+    )
+    tracked_path = tmp_path / "tracked.py"
+    tracked_path.write_text("print('v1')\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "tracked.py"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "initial"], check=True)
+    tracked_path.write_text("print('v2')\n", encoding="utf-8")
+
+    diff_stat = git_diff_stat(tmp_path)
+
+    assert diff_stat is not None
+    assert "tracked.py" in diff_stat
 
 
 def test_source_state_round_trip_uses_relative_paths(tmp_path: Path) -> None:

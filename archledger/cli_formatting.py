@@ -233,13 +233,16 @@ def format_build_message(payload: dict[str, object]) -> str:
     outputs = payload.get("outputs")
     if not isinstance(outputs, list) or not outputs:
         raise RuntimeError("Build payload was malformed.")
+    diff_stat = payload.get("git_diff_stat")
     if len(outputs) == 1 and isinstance(outputs[0], dict):
-        return f"Built {outputs[0]['format']}: {outputs[0]['output_path']}"
-
-    lines = ["Built outputs:"]
-    for item in outputs:
-        if isinstance(item, dict):
-            lines.append(f"{item['format']}: {item['output_path']}")
+        lines = [f"Built {outputs[0]['format']}: {outputs[0]['output_path']}"]
+    else:
+        lines = ["Built outputs:"]
+        for item in outputs:
+            if isinstance(item, dict):
+                lines.append(f"{item['format']}: {item['output_path']}")
+    if isinstance(diff_stat, str) and diff_stat:
+        lines.extend(["", "Git diff stat:", diff_stat])
     return "\n".join(lines)
 
 

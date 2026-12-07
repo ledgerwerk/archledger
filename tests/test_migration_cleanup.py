@@ -85,4 +85,3 @@ def test_migrate_cleanup_dry_run_is_read_only(tmp_path: Path) -> None:
 def test_migrate_cleanup_not_invoked_by_apply(tmp_path: Path) -> None:
     """Cleanup must be separate from apply - not invoked automatically."""
     # This test will fail until cleanup is properly separated
-    pass

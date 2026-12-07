@@ -1,7 +1,7 @@
 ---
 title: "archledger Architecture Documentation"
-version: 3
-generator: "archledger 0.3.3.dev8+g146038bb3"
+version: 4
+generator: "archledger 0.4.1.dev0+g827377323.d19800101"
 arc42_template_version: "9.0-EN"
 ---
 
@@ -658,7 +658,8 @@ delegate to pandoc or asciidoctor.
 4. Assembly layer writes the native-format assembled document to the build directory.
 5. Converter layer computes a conversion plan for each requested non-native format.
 6. For native format: file copy. For pandoc-based: invoke pandoc with the appropriate input/output format. For asciidoctor-based: invoke asciidoctor or asciidoctor-pdf directly, or via DocBook intermediate.
-7. Results are reported as JSON or human-readable output.
+7. Source tracking collects the current unstaged Git diff summary when Git is available.
+8. Results are reported as JSON or human-readable output, including the Git diff summary when one exists.
 
 ## Detect changed files and impacted records
 
@@ -900,7 +901,7 @@ Key architectural decisions: dual-source support (Markdown and AsciiDoc as first
 
 ## Use Markdown/AsciiDoc records with YAML front matter
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -926,7 +927,7 @@ Negative: no referential integrity enforced at write time (only at check time). 
 
 ## Typer CLI over argparse or Click
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -950,7 +951,7 @@ Negative: Typer adds a dependency. Some advanced CLI patterns require working ar
 
 ## Jinja2 for document rendering
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -974,7 +975,7 @@ Negative: complex rendering logic is split between the template and Python helpe
 
 ## Use SHA-256-only source-state file entries plus directory hashes
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -994,7 +995,7 @@ Improves determinism and avoids unstable file-size/mtime dependence; requires co
 
 ## Config v7 and source schema v2 are the release baseline
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1015,7 +1016,7 @@ Strict checks are consistent; migration effort is required for older local recor
 
 ## Native builds require no external tools
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1035,7 +1036,7 @@ Improves portability; non-native formats remain optional.
 
 ## Non-native exports delegate to pandoc or asciidoctor
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1055,7 +1056,7 @@ Clear dependency errors are required when tools are missing.
 
 ## Output path resolution remains bounded to configured roots
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1075,7 +1076,7 @@ Safer defaults; invalid paths fail early with explicit diagnostics.
 
 ## Source refs use relative POSIX paths without parent traversal
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1095,7 +1096,7 @@ Traceability links stay portable and secure; invalid refs are rejected.
 
 ## Storage counters are metadata and can be recomputed
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1115,7 +1116,7 @@ Repair/recount operations can restore consistency without data loss.
 
 ## Multi-type diagram support with text as default
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1137,7 +1138,7 @@ Text diagrams are immediately readable in source, Git diffs, terminal output, an
 
 ## Config v7 adds configurable ID prefix, width, and segment mode
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1171,7 +1172,7 @@ The `init` command accepts `--id-prefix`, `--id-width`, and `--id-segment-mode` 
 
 ## Renumber command is dry-run by default
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1202,7 +1203,7 @@ When `--apply` is used, the renumber service:
 
 ## Segmented IDs embed type-derived tokens in the ID string
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 
@@ -1230,7 +1231,7 @@ The global numeric sequence is preserved: numbering remains sequential across al
 
 ## Unify CLI commands and Ledgercore storage migration
 
-**Document version:** 3
+**Document version:** 4
 
 ## Context
 

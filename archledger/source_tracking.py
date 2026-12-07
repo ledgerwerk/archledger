@@ -305,6 +305,30 @@ def resolve_impacts(
     )
 
 
+def git_diff_stat(workspace_root: Path) -> str | None:
+    """Return the unstaged Git diff summary for a workspace when available."""
+    if shutil.which("git") is None:
+        return None
+    result = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(workspace_root),
+            "diff",
+            "--stat",
+            "--no-ext-diff",
+            "--no-color",
+        ],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    if result.returncode != 0:
+        return None
+    diff_stat = result.stdout.strip()
+    return diff_stat or None
+
+
 def _scan_candidate_paths(
     paths: ProjectPaths,
     config: ProjectConfig,
@@ -368,9 +392,7 @@ def _should_skip_path(
         resolved, paths.build_dir
     ):
         return True
-    if resolved in _generated_output_paths(paths, config):
-        return True
-    return False
+    return resolved in _generated_output_paths(paths, config)
 
 
 def _relative_posix_path(workspace_root: Path, path: Path) -> str:
