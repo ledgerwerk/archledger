@@ -18,22 +18,21 @@ tags:
   - deployment
 body_format: markdown
 kind: diagram
-version: 1
+version: 2
 ---
 
-archledger has no server component. It runs as a local CLI tool on developer
-machines and in CI runners. The storage directory is co-located with the source
-repository.
-
+Archledger has no server component. It runs as a local CLI on developer machines
+and CI runners. Ledgercore owns the project manifest at `.ledger/ledger.toml`;
+Archledger settings and data are under `.ledger/archledger`.
 ```textdiagram
 ┌─ Developer Machine ───────────────────────────────────────────┐
 │                                                               │
-│  Python 3.10+ (venv / system)                                 │
+│  Python 3.11+ (venv / system)                                 │
 │       │                                                       │
 │  ┌────▼───────────┐   ┌──────────────┐  ┌──────────────────┐ │
 │  │ archledger CLI │──>│  Workspace   │  │  Build Output    │ │
-│  │ (console       │   │ .archledger/ │  │ ARCHITECTURE.md  │ │
-│  │  script)       │   │  + source/   │  │  + exports       │ │
+│  │ (console       │   │ Ledgercore   │  │ ARCHITECTURE.md  │ │
+│  │  script)       │   │ Archledger   │  │  + exports       │ │
 │  └────────────────┘   └──────────────┘  └──────────────────┘ │
 │       │ optional                                              │
 │  ┌────▼────────────────┐                                     │
@@ -42,7 +41,7 @@ repository.
 └───────────────────────────────────────────────────────────────┘
 
 ┌─ CI Runner ──────────────────────────────────────────────────┐
-│  Python 3.10+ ──> archledger CLI ──> Build Artifacts        │
+│ Python 3.11+ ──> archledger CLI ──> Build Artifacts        │
 └────────────────────────────────┬─────────────────────────────┘
                                  │ publish
                                  ▼

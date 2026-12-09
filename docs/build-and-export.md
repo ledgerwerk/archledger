@@ -9,7 +9,14 @@ archledger build --format asciidoc
 
 `[build].default_output_dir` is relative to the project root. Stable settings are stored in `.ledger/archledger/config.toml`, while profile sections and state are relative to `.ledger/archledger/data`.
 
-When the project is inside a Git worktree, the build result also reports the current unstaged `git diff --stat` summary. The summary is available as `git_diff_stat` in JSON output and is omitted when Git is unavailable or the workspace is clean.
+Build samples `git diff --stat` after assembly and all requested converter
+output generation. The best-effort summary includes only unstaged changes to
+tracked files beneath the Archledger workspace root. It excludes staged
+changes and untracked files, and reports paths relative to the workspace root.
+The JSON `git_diff_stat` field is always present as a string or `null`; human
+output shows a `Git diff stat:` section only for a non-empty summary. Missing
+Git, a non-worktree, Git invocation errors or timeouts, and a workspace with
+no matching changes produce `null`.
 
 ## Converter-backed exports
 

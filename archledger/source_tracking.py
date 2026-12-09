@@ -309,20 +309,28 @@ def git_diff_stat(workspace_root: Path) -> str | None:
     """Return the unstaged Git diff summary for a workspace when available."""
     if shutil.which("git") is None:
         return None
-    result = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(workspace_root),
-            "diff",
-            "--stat",
-            "--no-ext-diff",
-            "--no-color",
-        ],
-        capture_output=True,
-        check=False,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(workspace_root),
+                "diff",
+                "--stat",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--no-color",
+                "--relative",
+                "--",
+                ".",
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
     if result.returncode != 0:
         return None
     diff_stat = result.stdout.strip()

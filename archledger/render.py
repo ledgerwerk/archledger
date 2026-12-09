@@ -63,12 +63,16 @@ def build_document(
         strict=strict,
         write=True,
     )
-    return convert_assembled_document(
+    converted = convert_assembled_document(
         repo.config,
         repo.paths.workspace_root,
         repo.paths.build_dir,
         assembly,
         requested_formats,
         output=output,
+    )
+    return BuildResult(
+        assembled_path=converted.assembled_path,
+        outputs=converted.outputs,
         git_diff_stat=git_diff_stat(repo.paths.workspace_root),
     )

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from typer.testing import CliRunner
 
@@ -12,8 +13,8 @@ from archledger.cli import app
 runner = CliRunner()
 
 
-def _payload(result) -> dict:
-    return json.loads(result.stdout)
+def _payload(result: Any) -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(result.stdout))
 
 
 def test_commands_and_nested_help_are_inventory_driven() -> None:

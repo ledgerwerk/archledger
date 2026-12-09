@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from typer.testing import CliRunner
 
@@ -13,8 +14,8 @@ from archledger.ledgercore_backend import set_archledger_data_override
 runner = CliRunner()
 
 
-def _json(result) -> dict:
-    return json.loads(result.stdout)
+def _json(result: Any) -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(result.stdout))
 
 
 def _init(root: Path) -> None:

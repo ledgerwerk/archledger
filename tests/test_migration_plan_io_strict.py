@@ -111,6 +111,7 @@ def test_plan_parser_rejects_path_traversal(tmp_path: Path) -> None:
 
 def test_staleness_checks_source_and_project_root(tmp_path: Path) -> None:
     plan = _plan(tmp_path)
+    assert plan.source is not None
     assert check_plan_staleness(plan, "sha256:" + "b" * 64, tmp_path) == [
         "Source fingerprint has changed since plan was created"
     ]

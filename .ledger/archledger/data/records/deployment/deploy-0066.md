@@ -14,6 +14,7 @@ body_format: markdown
 source_refs:
   - pyproject.toml
   - docs/index.md
+  - tests/test_packaging_metadata.py
 kind: deploy
 version: 2
 ---

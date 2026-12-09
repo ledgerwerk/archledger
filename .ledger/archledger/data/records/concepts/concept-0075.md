@@ -18,10 +18,10 @@ source_refs:
   - archledger/templates/records/diagram.md.j2
   - archledger/templates/records/diagram.adoc.j2
 kind: concept
-version: 1
+version: 2
 ---
 
-Diagram records support five types: `text`, `ascii`, `unicode`, `svgbob`, and `mermaid`. The default type is `text`, configured via `[diagrams].default_type` in `archledger.toml` and overridable per-record with `--diagram-type` on the CLI.
+Diagram records support five types: `text`, `ascii`, `unicode`, `svgbob`, and `mermaid`. The default type is `text`, configured via `[diagrams].default_type` in `.ledger/archledger/config.toml` and overridable per-record with `--diagram-type` on the CLI.
 
 Text-based types (`text`, `ascii`, `unicode`) store diagram content as plain text in fenced Markdown blocks (` ```textdiagram `) or AsciiDoc literal blocks (`[source,text]` + `----`). They render directly in native builds without external tools, are readable in Git diffs and terminals, and are validated with a 120-character line-length limit.
 

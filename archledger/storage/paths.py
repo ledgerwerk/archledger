@@ -145,7 +145,9 @@ def resolve_project_paths(start: Path) -> tuple[ProjectPaths, ProjectConfig, lis
         from dataclasses import replace
 
         config = replace(
-            config, project_uuid=context.project_uuid, project_name=context.project_name
+            config,
+            project_uuid=context.project_uuid,
+            project_name=context.project_name or config.project_name,
         )
     return context.project_paths(), config, []
 

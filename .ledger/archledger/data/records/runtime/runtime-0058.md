@@ -21,6 +21,7 @@ source_refs:
   - archledger/model.py
   - archledger/record_types.py
   - tests/test_repository_cli.py
+  - tests/test_check_cli.py
 kind: runtime
 version: 2
 ---

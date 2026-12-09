@@ -16,15 +16,14 @@ trigger:
   User invokes `archledger renumber` with optional prefix/width/segment-mode
   options
 result:
-  All source files renamed and rewritten with new ID format, config and storage
-  metadata updated
+  All architecture files in the canonical data mount are renamed and rewritten; Archledger configuration and storage counters are updated.
 body_format: markdown
 source_refs:
   - archledger/cli.py
   - archledger/renumber.py
   - tests/test_renumber_cli.py
 kind: runtime
-version: 1
+version: 2
 ---
 
 1. User invokes `archledger renumber --id-prefix <new>` and/or `--id-width <n>` and/or `--id-segment-mode <mode>`.
@@ -34,5 +33,5 @@ version: 1
 5. It builds a rename plan and a rewrite plan (finding all ID references across all source files).
 6. It validates no duplicate source IDs and no target collisions.
 7. Without `--apply`: returns the plan as JSON or formatted text and exits.
-8. With `--apply`: rewrites file contents, renames files via two-phase temp strategy, updates `archledger.toml`, and recomputes `storage.yaml`.
+8. With `--apply`: rewrites file contents, renames files via a two-phase temp strategy, updates `.ledger/archledger/config.toml`, and recomputes the data-root `storage.yaml` counters.
 9. CLI outputs the summary of renamed files and rewritten references.

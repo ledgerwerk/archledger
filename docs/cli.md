@@ -1,7 +1,7 @@
 # CLI guide
 
 `--json` is a global option, so place it before the subcommand:
-`archledger --json read ...` rather than `archledger read --json`.
+`archledger --json record read ...` rather than `archledger record read --json`.
 
 ## Ledger boundary
 
@@ -11,7 +11,7 @@ enforce SDD policy, or coordinate external ledgers.
 
 Use `context` and `trace` for architecture retrieval, `check` for ledger
 validation, `source` for change tracking, and mutation commands under
-`record`, `refs`, `links`, and `ac`. JSON Schemas are returned with
+`record`, `ref`, `link`, and `ac`. JSON Schemas are returned with
 `schema --format jsonschema --target TARGET`. `install` creates optional
 integration scaffolds and refuses overwrites unless `--force` is supplied.
 
@@ -98,7 +98,7 @@ Determines file extensions, default build output name, and template
 rendering for all generated section stubs.
 
 `--archledger-dir PATH`
-Deprecated and rejected. Canonical storage is fixed at `.ledger/archledger/data`; use `archledger migrate project` for legacy paths.
+Deprecated and rejected. Canonical storage is fixed at `.ledger/archledger/data`; use `archledger migrate plan project-layout` and `archledger migrate apply project-layout --reason REASON` for legacy paths.
 
 `--project-name TEXT`
 Stable project identity stored in `.ledger/ledger.toml`.
@@ -273,18 +273,18 @@ archledger --json init --source-format markdown
 Inspect the current source state:
 
 ```{code-block} bash
-archledger --json paths
+archledger --json storage where
 archledger --json status
 archledger --json check
 archledger --json doctor
-archledger --json read --body --include-drafts
+archledger --json record read --body --include-drafts
 ```
 
 When `check` reports legacy IDs or legacy timestamp metadata, inspect the migration dry runs first:
 
 ```{code-block} bash
-archledger --json migrate ids --to ledgercore
-archledger --json migrate metadata --to versioned
+archledger --json migrate plan identity-ledgercore
+archledger --json migrate plan metadata-versioned
 ```
 
 Track implementation drift:
@@ -298,12 +298,12 @@ archledger --json source snapshot --reason after-archledger-update
 Create records:
 
 ```{code-block} bash
-archledger --json new requirement "Render architecture document" --status proposed
-archledger --json new adr "Treat source fragments as canonical" --status proposed
-archledger --json new diagram "Runtime login flow" --section runtime_view --status proposed
+archledger --json record create requirement "Render architecture document" --status proposed
+archledger --json record create adr "Treat source fragments as canonical" --status proposed
+archledger --json record create diagram "Runtime login flow" --section runtime_view --status proposed
 ```
 
-Capture the returned `result.id` from `new`; do not predict record IDs.
+Capture the returned `result.id` from `record create`; do not predict record IDs.
 
 Typed metadata mutation:
 
@@ -317,7 +317,7 @@ archledger record body set runtime-0013 --from-file /tmp/runtime-body.md
 Archive and repair:
 
 ```{code-block} bash
-archledger archive content-0022 --reason "obsolete after content-0041"
+archledger record archive content-0022 --reason "obsolete after content-0041"
 archledger doctor
 archledger doctor --repair
 ```
@@ -350,13 +350,13 @@ strict plans, receipts, and the no-manual-move workflow.
 Inspect legacy layout without writes:
 
 ```bash
-archledger --json migrate project
+archledger --json migrate plan project-layout
 ```
 
 Apply with mandatory backup, staging, verification, and a preserved source:
 
 ```bash
-archledger migrate project --apply
+archledger --json migrate apply project-layout --reason "approved project-layout migration"
 ```
 
 Use `--backup-dir PATH` to select a backup location or `--retire-source` to timestamp-rename the verified legacy source.

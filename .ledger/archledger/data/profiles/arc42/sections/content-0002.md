@@ -8,7 +8,7 @@ body_format: markdown
 order: 20
 status: accepted
 kind: content
-version: 1
+version: 2
 ---
 
-archledger operates under several technical constraints that shape its architecture: Python 3.10+ as the runtime, Markdown and AsciiDoc as first-class source formats with YAML front matter, filesystem-only storage (no database), Typer as the CLI framework, and optional external converters (pandoc, asciidoctor) for multi-format exports. These constraints keep the tool lightweight, portable, and easy to automate.
+Archledger supports Python >= 3.11 and tests Python 3.11 through 3.15 in CI. Markdown and AsciiDoc are first-class source formats with YAML front matter, storage is filesystem-only (no database), Typer provides the CLI, and optional external converters (pandoc, asciidoctor) support multi-format exports. These constraints keep the tool lightweight, portable, and easy to automate.

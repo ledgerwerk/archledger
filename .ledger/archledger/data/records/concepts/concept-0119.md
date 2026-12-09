@@ -16,12 +16,12 @@ source_refs:
   - archledger/id_segments.py
   - archledger/config/model.py
 kind: concept
-version: 1
+version: 2
 ---
 
 ## Concept
 
-Ledger IDs identify architecture records throughout the system. The ID format is configurable per project via the `[ids]` section in `archledger.toml`, but the single global numeric sequence is always preserved.
+Ledger IDs identify architecture records throughout the system. The ID format is configurable per project through `[ids]` in `.ledger/archledger/config.toml`; the single global numeric sequence remains preserved.
 
 ### Unsegmented mode (default)
 

@@ -1,11 +1,8 @@
 from __future__ import annotations
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover
-    import tomli as tomllib
 from pathlib import Path
 
+import tomllib
 from typer.testing import CliRunner
 
 from archledger.cli import app

@@ -56,7 +56,7 @@ def _archledger_refs(trace: dict[str, object], subject_id: object) -> list[str]:
 def _stringify(value: object) -> str:
     if isinstance(value, dict):
         return " ".join(f"{_stringify(k)} {_stringify(v)}" for k, v in value.items())
-    if isinstance(value, (list, tuple, set)):
+    if isinstance(value, list | tuple | set):
         return " ".join(_stringify(item) for item in value)
     return str(value)
 

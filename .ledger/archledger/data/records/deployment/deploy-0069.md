@@ -15,7 +15,7 @@ source_refs:
   - pyproject.toml
   - docs/index.md
 kind: deploy
-version: 2
+version: 3
 ---
 
-Documentation publishing includes README guidance, Sphinx docs in `docs/`, and generated `ARCHITECTURE.md` produced from `.archledger` sources.
+Documentation publishing includes README guidance, Sphinx docs in `docs/`, and generated `ARCHITECTURE.md` produced from canonical records in `.ledger/archledger/data`.

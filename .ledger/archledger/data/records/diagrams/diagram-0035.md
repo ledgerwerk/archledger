@@ -17,10 +17,10 @@ tags:
   - context
 body_format: markdown
 kind: diagram
-version: 1
+version: 2
 ---
 
-archledger operates as a local CLI tool. External actors interact through shell invocations. Optional converter tools (pandoc, asciidoctor) are invoked as subprocesses for non-native export formats.
+Archledger operates as a local CLI tool. Project registration is in `.ledger/ledger.toml`, stable settings are in `.ledger/archledger/config.toml`, and authoritative records are in `.ledger/archledger/data`. Optional converter tools (pandoc, asciidoctor) are invoked as subprocesses for non-native export formats.
 
 ```textdiagram
 ┌───────────┐  ┌──────────────┐  ┌──────────────┐
@@ -36,8 +36,8 @@ archledger operates as a local CLI tool. External actors interact through shell 
                  │         │
       ┌──────────▼───┐ ┌───▼──────────────┐
       │  Workspace   │ │  Build Output    │
-      │ .archledger/ │ │ ARCHITECTURE.md  │
-      │  records/    │ │  + exports       │
+      │ Ledgercore   │ │ ARCHITECTURE.md  │
+      │ Archledger   │ │  + exports       │
       └──────────────┘ └───┬──────────┬────┘
                              │          │
                       ┌──────▼───┐ ┌───▼───────────┐

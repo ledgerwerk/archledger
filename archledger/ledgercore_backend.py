@@ -221,7 +221,9 @@ def build_archledger_storage_migration_plan(
         name="data",
         storage=storage,
         external_root=(
-            _ledgercore_path(external_root) if storage == "external" else None
+            _ledgercore_path(external_root)
+            if storage == "external" and external_root is not None
+            else None
         ),
     )
     target_registration = LedgerRegistration(
@@ -256,7 +258,7 @@ def storage_migration_plan_to_mapping(plan: Any) -> dict[str, Any]:
             return str(value)
         if isinstance(value, Mapping):
             return {str(key): convert(item) for key, item in value.items()}
-        if isinstance(value, (tuple, list)):
+        if isinstance(value, tuple | list):
             return [convert(item) for item in value]
         if is_dataclass(value):
             return {
@@ -520,6 +522,8 @@ def ensure_archledger_registration(
     Uses Ledgercore's manifest reader/writer to preserve unrelated tools.
     Creates the manifest when it does not yet exist.
     """
+    if data_storage == "external" and not external_root:
+        raise ConfigError("external storage requires an external root")
     from types import MappingProxyType
 
     from ledgercore.manifest import (
@@ -542,7 +546,9 @@ def ensure_archledger_registration(
         name="data",
         storage=data_storage,
         external_root=(
-            _ledgercore_path(external_root) if data_storage == "external" else None
+            _ledgercore_path(external_root)
+            if data_storage == "external" and external_root is not None
+            else None
         ),
     )
     arch_registration = LedgerRegistration(

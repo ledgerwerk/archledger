@@ -114,7 +114,6 @@ class TestSharedHelpers:
     """Tests for shared helper functions introduced during refactoring."""
 
     def test_known_source_extensions(self) -> None:
-
         # Create a minimal config-like object
         # We test the helper by importing it and calling with a real config
         # via a round trip

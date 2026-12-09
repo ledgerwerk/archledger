@@ -6,9 +6,9 @@ jobs:
     env:
       OS: ubuntu-latest
     steps:
-    - uses: actions/checkout@master
+    - uses: actions/checkout@v4
     - name: Setup Python
-      uses: actions/setup-python@master
+      uses: actions/setup-python@v5
     - name: 'generate report'
       run: |
         pip install coverage click pytest pytest-cov

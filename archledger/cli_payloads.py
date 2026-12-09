@@ -368,10 +368,19 @@ def read_payload(
     }
 
 
-def snapshot_payload(paths: ProjectPaths, state: SourceState) -> dict[str, object]:
+def snapshot_payload(
+    paths: ProjectPaths,
+    state: SourceState,
+    *,
+    previous_project_uuid: str | None = None,
+    backup_path: Path | None = None,
+) -> dict[str, object]:
     return {
         "schema": "archledger.snapshot.v2",
         "source_state_path": str(paths.source_state_path),
+        "previous_project_uuid": previous_project_uuid,
+        "current_project_uuid": state.project_uuid,
+        "backup_path": str(backup_path) if backup_path is not None else None,
         "reason": state.reason,
         "scanner_used": state.scanner.get("used", "filesystem"),
         "file_count": len(state.files),

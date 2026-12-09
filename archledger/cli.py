@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+import shutil
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, TypedDict, cast
+from typing import Annotated, Literal, TypedDict, cast
+from uuid import uuid4
 
 import typer
 import yaml
@@ -64,6 +66,7 @@ from archledger.cli_formatting import (
 from archledger.cli_formatting import (
     format_status_message as _format_status_message,
 )
+from archledger.cli_inventory import COMMAND_INVENTORY as _COMMAND_INVENTORY
 from archledger.cli_inventory import commands_payload as _commands_payload
 from archledger.cli_inventory import resolve_command as _resolve_command
 from archledger.cli_payloads import (
@@ -717,9 +720,9 @@ def commands(ctx: typer.Context) -> None:
         result=payload,
         warnings=[],
         human_message="\n".join(
-            f"{entry['path']}: {entry['summary']}"
-            for entry in payload["commands"]
-            if not entry["deprecated"]
+            f"{entry.path}: {entry.summary}"
+            for entry in _COMMAND_INVENTORY.entries
+            if not entry.deprecated
         ),
     )
 
@@ -737,9 +740,9 @@ def help_command(
         message = (
             "Use `archledger help COMMAND` for nested command help.\n\n"
             + "\n".join(
-                f"{entry['path']}: {entry['summary']}"
-                for entry in payload["commands"]
-                if not entry["deprecated"]
+                f"{entry.path}: {entry.summary}"
+                for entry in _COMMAND_INVENTORY.entries
+                if not entry.deprecated
             )
         )
         _emit_success(
@@ -985,6 +988,7 @@ def storage_set(
                 details={"code": "invalid_arguments"},
             ),
         )
+    data_storage = cast(Literal["project", "external", "user-data"], storage)
     try:
         from archledger.ledgercore_backend import (
             ensure_archledger_registration,
@@ -998,7 +1002,7 @@ def storage_set(
         if scope == "local":
             set_archledger_data_override(
                 layout.local_config_path,
-                data_storage=storage,
+                data_storage=data_storage,
                 external_root=str(storage_root) if storage_root else None,
             )
         else:
@@ -1006,7 +1010,7 @@ def storage_set(
                 layout.manifest_path,
                 project_uuid=layout.project_uuid,
                 project_name=layout.project_name,
-                data_storage=storage,
+                data_storage=data_storage,
                 external_root=str(storage_root) if storage_root else None,
             )
         updated = load_archledger_layout(state.root, require_registration=True)
@@ -2105,6 +2109,13 @@ def migrate_cleanup(
 def snapshot(
     ctx: typer.Context,
     reason: Annotated[str, typer.Option("--reason")] = "manual",
+    reset: Annotated[
+        bool,
+        typer.Option(
+            "--reset",
+            help="Back up and replace the existing source baseline.",
+        ),
+    ] = False,
 ) -> None:
     state = _state(ctx)
 
@@ -2118,16 +2129,40 @@ def snapshot(
             raise StorageError(
                 "Source tracking is disabled by [tracking].enabled = false."
             )
-        existing_state = _load_tracking_baseline(paths, config)
-        next_version = 1 if existing_state is None else existing_state.version + 1
+        existing_state = (
+            read_source_state(paths.source_state_path)
+            if reset
+            else _load_tracking_baseline(paths, config)
+        )
+        next_version = (
+            existing_state.version + 1
+            if existing_state is not None
+            and existing_state.project_uuid == config.project_uuid
+            else 1
+        )
         scanned_state = scan_workspace(
             paths,
             config,
             reason=reason,
             version=next_version,
         )
+        backup_path = None
+        if reset and existing_state is not None:
+            backup_path = paths.source_state_path.with_name(
+                f"{paths.source_state_path.name}.reset-{uuid4().hex}.bak"
+            )
+            shutil.copy2(paths.source_state_path, backup_path)
         write_source_state(paths.source_state_path, scanned_state)
-        return _snapshot_payload(paths, scanned_state)
+        return _snapshot_payload(
+            paths,
+            scanned_state,
+            previous_project_uuid=(
+                existing_state.project_uuid
+                if reset and existing_state is not None
+                else None
+            ),
+            backup_path=backup_path,
+        )
 
     _run_configured_command(
         state,
@@ -3349,19 +3384,21 @@ def _run_configured_command(
         dict[str, object],
     ],
     human_formatter: Callable[[dict[str, object]], str],
-    extra_warnings: list[object] | None = None,
+    extra_warnings: Sequence[object] | None = None,
 ) -> None:
     try:
         paths, config, warnings = resolve_project_paths(state.root)
-        if extra_warnings:
-            warnings = list(warnings) + extra_warnings
+        command_warnings: Sequence[object] = (
+            *warnings,
+            *(extra_warnings or ()),
+        )
         repo = ArchitectureRepository(paths, config)
         payload = payload_builder(repo, paths, config)
         _emit_success(
             state,
             command=command,
             result=payload,
-            warnings=warnings,
+            warnings=command_warnings,
             human_message=human_formatter(payload),
         )
     except ArchledgerError as exc:

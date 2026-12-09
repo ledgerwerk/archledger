@@ -26,10 +26,10 @@ source_refs:
   - tests/test_frontmatter.py
   - tests/test_mutation_cli.py
 kind: block
-version: 2
+version: 3
 ---
 
-This interface defines canonical record files under `.archledger/records/` and
+This interface defines canonical record files under `.ledger/archledger/data/records/` and section files under the active profile in that data mount. Each document contains YAML front matter plus a Markdown or AsciiDoc body.
 section files under the active profile. Each document contains YAML front matter
 plus a Markdown or AsciiDoc body.
 

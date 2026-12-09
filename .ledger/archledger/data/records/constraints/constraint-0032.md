@@ -1,7 +1,7 @@
 ---
 id: constraint-0032
 type: constraint
-title: Python 3.10+ runtime
+title: Python 3.11+ runtime
 schema_version: 4
 body_format: markdown
 status: accepted
@@ -16,7 +16,7 @@ source_refs:
   - archledger/storage/paths.py
   - tests/test_paths.py
 kind: constraint
-version: 1
+version: 2
 ---
 
-archledger requires Python >= 3.10, as declared in `pyproject.toml`. This allows the use of modern type hint syntax (`X | Y` unions, `match` statements) while still supporting current Python distributions on Linux and macOS.
+Archledger requires Python >= 3.11, as declared in `pyproject.toml`. CI tests supported runtime versions from Python 3.11 through 3.15. Python 3.11 is the minimum for the standard-library `tomllib` parser and the current dependency set.

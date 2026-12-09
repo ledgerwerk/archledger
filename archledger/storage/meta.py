@@ -47,7 +47,11 @@ def read_storage_meta(path: Path) -> StorageMeta:
     version = raw_data.get("version")
     next_number = raw_data.get("next_number")
 
-    if storage_version not in {2, 3}:
+    if (
+        isinstance(storage_version, bool)
+        or not isinstance(storage_version, int)
+        or storage_version not in {2, 3}
+    ):
         raise StorageError("storage_version must be 2 or 3.")
     if not all(
         isinstance(value, str) and value
@@ -59,6 +63,8 @@ def read_storage_meta(path: Path) -> StorageMeta:
         )
     if storage_version == 2 and version is None:
         version = 1
+    if isinstance(version, bool) or not isinstance(version, int):
+        raise StorageError("storage.yaml version must be a positive integer.")
     try:
         validated_version = require_version(version)
     except ValueError as exc:

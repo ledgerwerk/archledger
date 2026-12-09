@@ -6,7 +6,7 @@ Use this workflow when an agent is updating Archledger-managed architecture reco
 
 Run these commands independently instead of chaining them with `&&`, because `check` may intentionally fail and should not block later diagnostics:
 
-1. `archledger --json paths`
+1. `archledger --json storage where`
 2. `archledger --json status`
 3. `archledger --json check`
 
@@ -21,15 +21,15 @@ archledger --json check | jq '(.result // .error.details) | {errors, warnings}'
 If `check` reports legacy IDs or legacy timestamp metadata:
 
 ```bash
-archledger --json migrate ids --to ledgercore
-archledger --json migrate metadata --to versioned
+archledger --json migrate plan identity-ledgercore
+archledger --json migrate plan metadata-versioned
 ```
 
 Apply the migrations only after the surrounding change is approved:
 
 ```bash
-archledger --json migrate ids --to ledgercore --apply
-archledger --json migrate metadata --to versioned --apply
+archledger --json migrate apply identity-ledgercore --reason "approved identity migration"
+archledger --json migrate apply metadata-versioned --reason "approved metadata migration"
 ```
 
 Re-run `archledger --json check` before content edits.
@@ -39,15 +39,15 @@ Re-run `archledger --json check` before content edits.
 For broad refreshes:
 
 1. `archledger --json source changed`
-2. `archledger --json read --body --include-drafts`
+2. `archledger --json record read --body --include-drafts`
 
 Prefer narrower reads when possible:
 
 - `archledger --json context --changed`
 - `archledger --json context --for-file PATH`
 - `archledger --json trace RECORD_ID`
-- `archledger --json read --section SECTION --body`
-- `archledger --json read --kind KIND --body`
+- `archledger --json record read --section SECTION --body`
+- `archledger --json record read --kind KIND --body`
 
 ## Mutation rules
 
@@ -64,7 +64,7 @@ Prefer narrower reads when possible:
 IDs use one ledger-wide numeric sequence. Do not predict the next ID. Capture the returned `result.id` from:
 
 ```bash
-archledger --json new KIND "Title"
+archledger --json record create KIND "Title"
 ```
 
 ## Final gates

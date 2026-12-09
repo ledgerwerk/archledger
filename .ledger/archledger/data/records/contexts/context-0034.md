@@ -10,10 +10,11 @@ order: 10
 context_kind: technical
 partner: Source repository
 inputs:
-  - archledger.toml configuration
-  - Markdown record files in archledger_dir
+  - Ledgercore project manifest at .ledger/ledger.toml
+  - Archledger settings at .ledger/archledger/config.toml
+  - Architecture records under .ledger/archledger/data
 outputs:
-  - Generated architecture.md build output
+  - Generated architecture document at configured output path
   - Updated record files (new, edited)
 channels:
   - Local filesystem
@@ -21,7 +22,7 @@ source_refs:
   - archledger/section_rendering.py
   - tests/test_build.py
 kind: context
-version: 1
+version: 2
 ---
 
-The source repository hosts the `archledger.toml` config and the architecture record files. archledger reads records from disk and writes the rendered document back to the repository's build directory or a specified output path.
+The source repository uses Ledgercore project discovery and the canonical Archledger layout: project identity and registration in `.ledger/ledger.toml`, stable settings in `.ledger/archledger/config.toml`, and authoritative records under `.ledger/archledger/data`. Archledger reads these records and writes the generated architecture document to the configured build output path or an explicit output path.

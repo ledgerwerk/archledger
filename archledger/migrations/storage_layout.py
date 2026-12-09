@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from archledger.errors import StorageError
 from archledger.ledgercore_backend import (
+    DataStorage,
     build_archledger_storage_migration_plan,
     execute_archledger_storage_migration,
     inspect_storage_migration,
@@ -66,10 +67,13 @@ class StorageLayoutHandler:
         }
 
     def plan(self, root: Path, options: dict[str, Any]) -> ArchledgerMigrationPlan:
-        storage = str(options.get("storage", options.get("target_storage", "project")))
+        raw_storage = str(
+            options.get("storage", options.get("target_storage", "project"))
+        )
         external_root = options.get("external_root")
-        if storage not in {"project", "external", "user-data"}:
+        if raw_storage not in {"project", "external", "user-data"}:
             raise StorageError("storage-layout requires a valid target storage")
+        storage = cast(DataStorage, raw_storage)
         if storage == "external" and not external_root:
             raise StorageError("storage-layout external target requires external_root")
         layout = load_archledger_layout(root, require_registration=True)
@@ -134,7 +138,10 @@ class StorageLayoutHandler:
 
         raw = build_archledger_storage_migration_plan(
             root,
-            storage=plan.destination.storage if plan.destination else "project",
+            storage=cast(
+                DataStorage,
+                plan.destination.storage if plan.destination else "project",
+            ),
             external_root=(plan.ledgercore_plan or {}).get("external_root")
             if plan.ledgercore_plan
             else None,

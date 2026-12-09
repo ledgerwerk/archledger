@@ -14,6 +14,8 @@ body_format: markdown
 source_refs:
   - pyproject.toml
   - docs/index.md
+  - .github/workflows/python-publish.yml
+  - docs/changelog.md
 kind: deploy
 version: 2
 ---

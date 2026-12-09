@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from typer.testing import CliRunner
 
@@ -12,9 +13,9 @@ from archledger.cli import app
 runner = CliRunner()
 
 
-def _json_result(result) -> dict:
+def _json_result(result: Any) -> dict[str, Any]:
     """Parse JSON output from CLI result."""
-    return json.loads(result.stdout)
+    return cast(dict[str, Any], json.loads(result.stdout))
 
 
 def test_migrate_status_exists(tmp_path: Path) -> None:

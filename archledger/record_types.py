@@ -73,7 +73,7 @@ def _string_sequence_kwarg(
     key: str,
 ) -> list[str]:
     value = kwargs.get(key)
-    if not isinstance(value, (list, tuple)):
+    if not isinstance(value, list | tuple):
         return []
     return [str(item) for item in value if str(item).strip()]
 

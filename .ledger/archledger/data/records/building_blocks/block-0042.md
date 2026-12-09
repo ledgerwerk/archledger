@@ -10,25 +10,65 @@ level: 1
 parent: block-0041
 order: 10
 interfaces:
-  - archledger console script (stdin/stdout)
+- archledger console script (stdin/stdout)
 location:
-  - archledger/cli.py
-  - archledger/cli_formatting.py
-  - archledger/cli_payloads.py
-  - archledger/launcher.py
+- archledger/cli.py
+- archledger/cli_formatting.py
+- archledger/cli_payloads.py
+- archledger/launcher.py
 fulfilled_requirements: []
 risks: []
 tags: []
 source_refs:
-  - archledger/cli.py
-  - archledger/cli_formatting.py
-  - archledger/cli_payloads.py
-  - archledger/launcher.py
-  - docs/cli.md
-  - path: skills/archledger/SKILL.md
-    reason: External skill documentation updated for renumber and ID format commands
+- archledger/cli.py
+- archledger/cli_formatting.py
+- archledger/cli_payloads.py
+- archledger/launcher.py
+- docs/cli.md
+- tests/test_refactoring_regression.py
+- path: skills/archledger/SKILL.md
+  reason: External skill documentation updated for renumber and ID format commands
+- path: tests/test_cli_canonical_aliases.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_cli_contract.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_command_inventory.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_apply.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_cleanup.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_compatibility_aliases.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_identity_policy.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_plan.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_plan_io_strict.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_recovery.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_migration_status.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_root_cli_contract.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
+- path: tests/test_storage_topology_cli.py
+  role: validates
+  reason: Regression coverage for Archledger CLI command contracts.
 kind: block
-version: 3
+version: 16
 ---
 
 The Typer-based CLI exposes project setup and inspection (`init`, `status`,

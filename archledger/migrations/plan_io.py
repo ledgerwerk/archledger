@@ -7,7 +7,7 @@ import json
 import re
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from archledger.migrations.models import (
     ArchledgerMigrationPlan,
@@ -84,7 +84,10 @@ def plan_from_mapping(document: Mapping[str, Any]) -> ArchledgerMigrationPlan:
     destination = _destination_from_mapping(document.get("destination"))
     inventory = _inventory_from_mapping(document.get("inventory"))
     operations_raw = _sequence(document.get("operations"), "operations")
-    operations = tuple(_operation_from_mapping(item) for item in operations_raw)
+    operations = tuple(
+        _operation_from_mapping(cast(Mapping[str, Any], item))
+        for item in operations_raw
+    )
     ledgercore_plan = document.get("ledgercore_plan")
     if ledgercore_plan is not None and not isinstance(ledgercore_plan, Mapping):
         raise ValueError("ledgercore_plan must be an object or null")

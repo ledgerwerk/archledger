@@ -54,7 +54,7 @@ Use tracking as a repeatable drift loop instead of a one-off report:
 ```{code-block} bash
 archledger --json source changed
 archledger --json source changed --fail-on-unlinked
-archledger --json read --body --include-drafts
+archledger --json record read --body --include-drafts
 archledger --json check --strict
 archledger --json source snapshot --reason after-archledger-update
 ```

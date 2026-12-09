@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
+from typing import Any
 
+import pytest
 from typer.testing import CliRunner
 
 from archledger.cli import app
+from archledger.cli_formatting import format_build_message
+from archledger.converters import BuildResult
+from archledger.render import convert_assembled_document
 
 runner = CliRunner()
 
@@ -521,6 +527,64 @@ def test_build_json_output(tmp_path: Path) -> None:
     assert payload["ok"] is True
     assert payload["command"] == "build"
     assert "git_diff_stat" in payload["result"]
+    assert payload["result"]["git_diff_stat"] is None
+
+
+def test_build_samples_git_diff_after_converter_output_generation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    init_project(tmp_path)
+    tracked_path = tmp_path / "tracked.txt"
+    tracked_path.write_text("before\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(tmp_path), "add", "tracked.txt"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "initial"], check=True)
+    original_converter = convert_assembled_document
+
+    def converter(*args: Any, **kwargs: Any) -> BuildResult:
+        result = original_converter(*args, **kwargs)
+        tracked_path.write_text("after\n", encoding="utf-8")
+        return result
+
+    monkeypatch.setattr("archledger.render.convert_assembled_document", converter)
+
+    result = runner.invoke(app, ["--root", str(tmp_path), "--json", "build"])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert "tracked.txt" in payload["result"]["git_diff_stat"]
+
+
+def test_build_human_message_omits_empty_git_diff_stat() -> None:
+    payload: dict[str, object] = {
+        "outputs": [{"format": "asciidoc", "output_path": "architecture.adoc"}],
+        "git_diff_stat": None,
+    }
+
+    message = format_build_message(payload)
+
+    assert "Git diff stat:" not in message
+
+
+def test_build_human_message_includes_git_diff_stat_when_available() -> None:
+    diff_stat = "tracked.txt | 2 +-"
+    payload: dict[str, object] = {
+        "outputs": [{"format": "asciidoc", "output_path": "architecture.adoc"}],
+        "git_diff_stat": diff_stat,
+    }
+
+    message = format_build_message(payload)
+
+    assert f"Git diff stat:\n{diff_stat}" in message
 
 
 def test_legacy_markdown_project_still_builds_markdown(tmp_path: Path) -> None:

@@ -170,10 +170,18 @@ def format_doctor_message(payload: dict[str, object]) -> str:
 
 
 def format_snapshot_message(payload: dict[str, object]) -> str:
-    return (
+    lines = [
         f"Snapshot saved to {payload['source_state_path']} "
         f"({payload['file_count']} file(s), scanner: {payload['scanner_used']})."
-    )
+    ]
+    previous_project_uuid = payload.get("previous_project_uuid")
+    if isinstance(previous_project_uuid, str):
+        lines.append(f"Previous project UUID: {previous_project_uuid}.")
+    lines.append(f"Current project UUID: {payload['current_project_uuid']}.")
+    backup_path = payload.get("backup_path")
+    if isinstance(backup_path, str):
+        lines.append(f"Previous baseline backed up to {backup_path}.")
+    return "\n".join(lines)
 
 
 def format_changed_message(payload: dict[str, object]) -> str:

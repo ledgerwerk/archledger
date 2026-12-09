@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from typer.testing import CliRunner
 
@@ -22,6 +23,7 @@ def test_json_path_fields_use_portable_separators() -> None:
             "message": r"keep\backslashes in ordinary text",
         }
     )
+    payload = cast(dict[str, object], payload)
 
     assert payload["archive_dir"] == "C:/Users/runner/archive"
     assert payload["path"] == "C:/Users/runner/records/item.adoc"
@@ -29,9 +31,9 @@ def test_json_path_fields_use_portable_separators() -> None:
     assert payload["message"] == r"keep\backslashes in ordinary text"
 
 
-def _json_result(result) -> dict:
+def _json_result(result: Any) -> dict[str, Any]:
     """Parse JSON output from CLI result."""
-    return json.loads(result.stdout)
+    return cast(dict[str, Any], json.loads(result.stdout))
 
 
 def test_json_envelope_has_required_fields(tmp_path: Path) -> None:

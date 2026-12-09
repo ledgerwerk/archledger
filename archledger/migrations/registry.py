@@ -20,7 +20,9 @@ class ArchledgerMigrationHandler(Protocol):
 
     name: str
     summary: str
-    capabilities: MigrationCapabilities
+
+    @property
+    def capabilities(self) -> MigrationCapabilities: ...
 
     def status(self, root: Path) -> dict[str, Any]:
         """Report migration-specific status."""

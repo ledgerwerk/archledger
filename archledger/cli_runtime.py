@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from pathlib import Path
+from typing import NoReturn, cast
 
 import typer
 from ledgercore.cli import (
@@ -64,8 +65,10 @@ def cli_error_from_archledger(exc: ArchledgerError) -> CLIError:
     remediation = details.pop("remediation", ())
     if isinstance(remediation, str):
         remediation = (remediation,)
-    elif not isinstance(remediation, tuple):
-        remediation = tuple(remediation) if remediation else ()
+    elif isinstance(remediation, Iterable):
+        remediation = tuple(remediation)
+    else:
+        remediation = ()
     details.setdefault("type", type(exc).__name__)
     return CLIError(
         code=_canonical_error_code(exc),
@@ -89,7 +92,7 @@ def emit_success(
         envelope = SuccessEnvelope(
             tool=state.tool,
             command=command,
-            result=_normalize_json_paths(result),
+            result=cast(Mapping[str, object], _normalize_json_paths(result)),
             warnings=normalized_warnings,
         )
         typer.echo(envelope.to_json())
@@ -107,7 +110,7 @@ def emit_error(
     exc: ArchledgerError,
     *,
     exit_code: ExitCode | int | None = None,
-) -> None:
+) -> NoReturn:
     """Emit one deterministic Ledgerwerk error envelope and exit."""
     error = cli_error_from_archledger(exc)
     selected_exit = exit_code if exit_code is not None else _exit_code_for(error)
@@ -160,7 +163,7 @@ def _normalize_json_paths(value: object, *, field_name: str | None = None) -> ob
             str(key): _normalize_json_paths(item, field_name=str(key))
             for key, item in value.items()
         }
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, list | tuple):
         return [_normalize_json_paths(item, field_name=field_name) for item in value]
     if isinstance(value, str) and _is_json_path_field(field_name):
         return value.replace("\\", "/")

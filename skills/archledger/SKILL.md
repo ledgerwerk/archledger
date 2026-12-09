@@ -22,7 +22,7 @@ Use Archledger only for architecture context:
 
 - `archledger --json context ...`
 - `archledger --json trace ...`
-- `archledger --json read ...`
+- `archledger --json record read ...`
 - `archledger --json check`
 - `archledger --json source changed`
 
@@ -35,7 +35,7 @@ If a record links to an external artifact, preserve the link and leave semantic 
 Run these commands independently rather than chaining them with `&&`, because `check` may intentionally fail and should not block later diagnostics:
 
 ```bash
-archledger --json paths
+archledger --json storage where
 archledger --json status
 archledger --json check
 ```
@@ -70,7 +70,7 @@ For broad refreshes:
 
 ```bash
 archledger --json source changed
-archledger --json read --body --include-drafts
+archledger --json record read --body --include-drafts
 ```
 
 Prefer narrower reads when possible:
@@ -79,8 +79,8 @@ Prefer narrower reads when possible:
 archledger --json context --changed
 archledger --json context --for-file PATH
 archledger --json trace RECORD_ID
-archledger --json read --section SECTION --body
-archledger --json read --kind KIND --body
+archledger --json record read --section SECTION --body
+archledger --json record read --kind KIND --body
 ```
 
 ### Phase 4: mutation
@@ -104,7 +104,7 @@ archledger record body set RECORD_ID --from-file /tmp/body.md
 
 ### Phase 5: record creation
 
-IDs use one ledger-wide numeric sequence. Never predict record IDs. Capture the actual `result.id` returned by `new`:
+IDs use one ledger-wide numeric sequence. Never predict record IDs. Capture the actual `result.id` returned by `record create`:
 
 ```bash
 archledger --json record create concept "Implementation workspace snapshot"
@@ -132,7 +132,7 @@ archledger --json source snapshot --reason after-archledger-update
 ## Rules
 
 - Never predict record IDs.
-- Capture `result.id` from `new` before referring to the new record again.
+- Capture `result.id` from `record create` before referring to the new record again.
 - Never pass a semicolon string to a list-valued field.
 - Never edit generated output as source of truth.
 - Never mutate archived records merely to silence live-content warnings.
@@ -159,6 +159,8 @@ archledger --json migrate apply project-layout --reason "approved project migrat
 ```
 
 Migration inspection is read-only. Apply backs up before writes, validates the persisted fingerprint and project identity, preserves the source by default, and never moves data manually. If Ledgercore cannot provide schema-3 execution or recovery hooks, report manual intervention and stop safely.
+
+## Compatibility aliases (legacy only)
 
 Compatibility-only callers may still use the former spellings
 `archledger --json migrate ids --to ledgercore` and

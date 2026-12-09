@@ -800,7 +800,7 @@ def _parse_profiles_config(
         )
 
     enabled_raw = profiles_data.get("enabled", ["arc42"])
-    if not isinstance(enabled_raw, (list, tuple)):
+    if not isinstance(enabled_raw, list | tuple):
         raise ConfigError("profiles.enabled must be a list of strings.")
     enabled_list: list[str] = []
     for item in enabled_raw:
@@ -1011,7 +1011,7 @@ def _require_choice(value: object, field_name: str, allowed: frozenset[str]) -> 
 
 
 def _require_string_tuple(value: object, field_name: str) -> tuple[str, ...]:
-    if not isinstance(value, (list, tuple)):
+    if not isinstance(value, list | tuple):
         raise ConfigError(f"{field_name} must be a list of strings.")
     items: list[str] = []
     for item in value:

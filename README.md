@@ -56,9 +56,9 @@ resolution is owned by an organizer such as Ledgerdeck.
 Safe mutation commands update front matter and re-run repository validation:
 
 ```bash
-archledger record set content-0013 --status accepted
-archledger refs add content-0013 --path src/example.py --role implements
-archledger links add content-0013 --rel decided_by --target adr-0014
+archledger record set-status content-0013 accepted
+archledger ref add content-0013 --path src/example.py --role implements
+archledger link add content-0013 --rel decided_by --target adr-0014
 archledger ac add content-0013 --statement "The behavior is covered"
 ```
 
@@ -72,7 +72,7 @@ archledger install github-actions
 Normal user install:
 
 ```bash
-python -m pip install .
+python -m pip install archledger
 ```
 
 Docs build support:
@@ -98,7 +98,7 @@ archledger init --source-format markdown
 archledger init --source-format markdown --id-prefix ta --id-width 3
 archledger init --source-format markdown --id-segment-mode type
 archledger seed arc42-minimal
-archledger --json read --body
+archledger --json record read --body
 archledger build --format markdown
 ```
 
@@ -107,7 +107,7 @@ archledger build --format markdown
 ```bash
 archledger init --source-format asciidoc
 archledger seed arc42-minimal
-archledger --json read --body
+archledger --json record read --body
 archledger build --format asciidoc
 ```
 
@@ -115,7 +115,7 @@ archledger build --format asciidoc
 
 ### Workspace config
 
-Archledger uses the Ledgercore canonical repository layout. `archledger init` creates or updates `.ledger/ledger.toml`, stores stable settings in `.ledger/archledger/config.toml`, and stores authoritative data at `.ledger/archledger/data` through one unscoped repository mount. Legacy root-level configs and arbitrary `archledger_dir` values require `archledger migrate project`. `[build].default_output_dir` remains relative to the project root.
+Archledger uses the Ledgercore canonical repository layout. `archledger init` creates or updates `.ledger/ledger.toml`, stores stable settings in `.ledger/archledger/config.toml`, and stores authoritative data at `.ledger/archledger/data` through one unscoped repository mount. Legacy root-level configs and arbitrary `archledger_dir` values require the explicit `archledger migrate plan project-layout` and `archledger migrate apply project-layout` workflow. `[build].default_output_dir` remains relative to the project root.
 
 ### Source fragments
 
@@ -197,7 +197,7 @@ For a project that uses `archledger`, commit the canonical source and config:
 - `.ledger/archledger/data/**`
 - the configured build output when it is intentionally versioned
 
-Do **not** treat generated build output as canonical source. Determine its location from `[build].default_output_dir` (or `archledger --json paths`). Generated build output and converter intermediates are disposable unless you are intentionally debugging an export issue.
+Do **not** treat generated build output as canonical source. Determine its location from `[build].default_output_dir` (or `archledger --json storage where`). Generated build output and converter intermediates are disposable unless you are intentionally debugging an export issue.
 
 ## Record types
 
@@ -224,20 +224,20 @@ Do **not** treat generated build output as canonical source. Determine its locat
 
 ## Reading source without exporting
 
-Use `read` and the JSON commands to inspect the current source state directly:
+Use `record read` and the JSON commands to inspect the current source state directly:
 
 ```bash
-archledger --json paths
+archledger --json storage where
 archledger --json status
 archledger --json check
-archledger --json read --body --include-drafts
-archledger --json read --section building_block_view --body
-archledger --json read --kind adr --body
+archledger --json record read --body --include-drafts
+archledger --json record read --section building_block_view --body
+archledger --json record read --kind adr --body
 ```
 
-`--json` is a global option. Use `archledger --json read ...`, not `archledger read --json`.
+`--json` is a global option. Use `archledger --json record read ...`, not `archledger record read --json`.
 
-`read` does not call the build pipeline and does not create generated output files.
+`record read` does not call the build pipeline and does not create generated output files.
 
 ## Tracking implementation drift
 
@@ -280,7 +280,7 @@ Paths must be relative to the workspace root. Directory refs end with `/` and mu
 
 ```bash
 archledger --json source changed
-archledger --json read --body --include-drafts
+archledger --json record read --body --include-drafts
 # update the affected fragments and their source_refs
 archledger --json check
 archledger --json source snapshot --reason after-archledger-update
@@ -310,6 +310,14 @@ archledger build --format html --format markdown
 archledger --json build --format html --format markdown
 ```
 
+Build results include a best-effort `git_diff_stat` summary, sampled after all
+requested outputs and converter work finish. It covers only unstaged changes
+to tracked files under the Archledger workspace root; staged changes and
+untracked files are excluded, and paths are workspace-relative. The JSON field
+is always present as a string or `null`. Human output omits an empty summary.
+Missing Git, a non-worktree, a Git error or timeout, or no matching changes
+returns `null`.
+
 ### Tooling matrix
 
 | Source format | Output format                           | Tooling                       |
@@ -333,9 +341,9 @@ available for compact diagrams, but it is not the default.
 Create first-class diagram records directly:
 
 ```bash
-archledger new diagram "Runtime login flow" --section runtime_view --status proposed
-archledger new diagram "Deployment topology" --section deployment_view --caption "Target deployment"
-archledger new diagram "Login sequence" --diagram-type mermaid
+archledger record create diagram "Runtime login flow" --section runtime_view --status proposed
+archledger record create diagram "Deployment topology" --section deployment_view --caption "Target deployment"
+archledger record create diagram "Login sequence" --diagram-type mermaid
 ```
 
 Supported `diagram_type` values: `text` (default), `ascii`, `unicode`, `svgbob`, `mermaid`.
@@ -434,12 +442,12 @@ warnings. See the [generated CLI reference](docs/cli-reference.md) and
 
 For coding agents, prefer this loop:
 
-1. Run `archledger --json paths`, `archledger --json status`, and `archledger --json check` independently instead of chaining them with `&&`.
-2. If `check` reports legacy IDs or legacy timestamp metadata, review `archledger --json migrate ids --to ledgercore` and `archledger --json migrate metadata --to versioned` dry runs before applying them.
-3. Run `archledger --json source changed` and then `archledger --json read --body --include-drafts` for broad refreshes, or use narrower `context`, `trace`, `read --section`, or `read --kind` commands when possible.
+1. Run `archledger --json storage where`, `archledger --json status`, and `archledger --json check` independently instead of chaining them with `&&`.
+2. If `check` reports legacy IDs or legacy timestamp metadata, review the `archledger --json migrate plan identity-ledgercore` and `archledger --json migrate plan metadata-versioned` dry runs before applying them.
+3. Run `archledger --json source changed` and then `archledger --json record read --body --include-drafts` for broad refreshes, or use narrower `context`, `trace`, `record read --section`, or `record read --kind` commands when possible.
 4. Edit only source fragments under `.ledger/archledger/data/profiles/arc42/sections` and `.ledger/archledger/data/records`.
 5. For list or object metadata, use `archledger record meta set RECORD_ID KEY --json-value '["item"]'`. For option-like string values, use `--string-value`.
-6. Never predict record IDs; capture the returned `result.id` from `archledger --json new ...`.
+6. Never predict record IDs; capture the returned `result.id` from `archledger --json record create ...`.
 7. Run `archledger --json check --strict`.
 8. Run `archledger --json source changed --fail-on-unlinked`.
 9. Build only when the user asks for an exported artifact.
@@ -450,7 +458,7 @@ For coding agents, prefer this loop:
 Do not delete numbered source fragments. Use:
 
 ```bash
-archledger archive content-0022 --reason "obsolete after content-0041"
+archledger record archive content-0022 --reason "obsolete after content-0041"
 ```
 
 Archived records move to `.ledger/archledger/data/archive/` and keep their original ID. They are excluded from default read/list/build flows but still reserve their ledger number.

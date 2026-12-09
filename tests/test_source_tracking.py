@@ -45,6 +45,136 @@ def test_git_diff_stat_reports_unstaged_changes(tmp_path: Path) -> None:
     assert "tracked.py" in diff_stat
 
 
+def test_git_diff_stat_ignores_sibling_changes_outside_workspace(
+    tmp_path: Path,
+) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
+        check=True,
+    )
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    tracked_path = workspace / "tracked.py"
+    tracked_path.write_text("print('v1')\n", encoding="utf-8")
+    sibling_path = tmp_path / "sibling.py"
+    sibling_path.write_text("print('v1')\n", encoding="utf-8")
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "add", "workspace/tracked.py", "sibling.py"],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "initial"], check=True)
+    sibling_path.write_text("print('v2')\n", encoding="utf-8")
+
+    assert git_diff_stat(workspace) is None
+
+
+def test_git_diff_stat_uses_workspace_relative_paths_in_nested_workspace(
+    tmp_path: Path,
+) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
+        check=True,
+    )
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    tracked_path = workspace / "tracked.py"
+    tracked_path.write_text("print('v1')\n", encoding="utf-8")
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "add", "workspace/tracked.py"],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "initial"], check=True)
+    tracked_path.write_text("print('v2')\n", encoding="utf-8")
+
+    diff_stat = git_diff_stat(workspace)
+
+    assert diff_stat is not None
+    assert "tracked.py" in diff_stat
+    assert "workspace/tracked.py" not in diff_stat
+
+
+def test_git_diff_stat_ignores_staged_only_changes(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
+        check=True,
+    )
+    tracked_path = tmp_path / "tracked.py"
+    tracked_path.write_text("print('v1')\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "tracked.py"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "initial"], check=True)
+    tracked_path.write_text("print('v2')\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "tracked.py"], check=True)
+
+    assert git_diff_stat(tmp_path) is None
+
+
+def test_git_diff_stat_ignores_untracked_only_changes(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
+        check=True,
+    )
+    tracked_path = tmp_path / "tracked.py"
+    tracked_path.write_text("print('v1')\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "tracked.py"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "initial"], check=True)
+    (tmp_path / "untracked.py").write_text("print('hello')\n", encoding="utf-8")
+
+    assert git_diff_stat(tmp_path) is None
+
+
+def test_git_diff_stat_returns_none_when_git_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr("archledger.source_tracking.shutil.which", lambda _: None)
+
+    assert git_diff_stat(tmp_path) is None
+
+
+def test_git_diff_stat_returns_none_outside_worktree(tmp_path: Path) -> None:
+    assert git_diff_stat(tmp_path) is None
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        OSError("git invocation failed"),
+        subprocess.TimeoutExpired("git", timeout=5),
+    ],
+)
+def test_git_diff_stat_returns_none_when_invocation_fails(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    error: Exception,
+) -> None:
+    def fail_git(*args: object, **kwargs: object) -> None:
+        raise error
+
+    monkeypatch.setattr("archledger.source_tracking.subprocess.run", fail_git)
+
+    assert git_diff_stat(tmp_path) is None
+
+
 def test_source_state_round_trip_uses_relative_paths(tmp_path: Path) -> None:
     init_project(tmp_path)
     source_path = tmp_path / "src" / "module.py"
@@ -86,6 +216,88 @@ def test_source_state_json_uses_sha256_only_and_directory_hashes(
     assert "." in data["directories"]
     assert "src" in data["directories"]
     assert set(data["directories"]["src"]) == {"sha256", "file_count"}
+
+
+def test_source_snapshot_reset_preserves_mismatched_baseline(
+    tmp_path: Path,
+) -> None:
+    init_project(tmp_path)
+    source_path = tmp_path / "src" / "module.py"
+    source_path.parent.mkdir()
+    source_path.write_text("print('baseline')\n", encoding="utf-8")
+    paths, config, _ = resolve_project_paths(tmp_path)
+
+    snapshot = runner.invoke(
+        app,
+        [
+            "--root",
+            str(tmp_path),
+            "--json",
+            "source",
+            "snapshot",
+            "--reason",
+            "before-project-identity-change",
+        ],
+    )
+    assert snapshot.exit_code == 0, snapshot.stdout
+    prior_state = paths.source_state_path.read_bytes()
+
+    new_project_uuid = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    manifest_path = tmp_path / ".ledger" / "ledger.toml"
+    manifest = manifest_path.read_text(encoding="utf-8")
+    assert config.project_uuid in manifest
+    manifest_path.write_text(
+        manifest.replace(config.project_uuid, new_project_uuid, 1),
+        encoding="utf-8",
+    )
+
+    for binding_path in (
+        tmp_path / ".ledger" / "archledger" / ".ledger-project.toml",
+        tmp_path / ".ledger" / "archledger" / "data" / ".ledger-project.toml",
+        tmp_path / ".ledger" / "archledger" / "data" / "storage.yaml",
+    ):
+        binding = binding_path.read_text(encoding="utf-8")
+        assert config.project_uuid in binding
+        binding_path.write_text(
+            binding.replace(config.project_uuid, new_project_uuid, 1),
+            encoding="utf-8",
+        )
+
+    without_reset = runner.invoke(
+        app,
+        ["--root", str(tmp_path), "--json", "source", "snapshot"],
+    )
+    assert without_reset.exit_code == 1, without_reset.output
+    assert paths.source_state_path.read_bytes() == prior_state
+
+    reset = runner.invoke(
+        app,
+        [
+            "--root",
+            str(tmp_path),
+            "--json",
+            "source",
+            "snapshot",
+            "--reset",
+            "--reason",
+            "after-project-identity-change",
+        ],
+    )
+    assert reset.exit_code == 0, reset.stdout
+    payload = json.loads(reset.stdout)["result"]
+    assert payload["previous_project_uuid"] == config.project_uuid
+    assert payload["current_project_uuid"] == new_project_uuid
+    backup_path = Path(payload["backup_path"])
+    assert backup_path.read_bytes() == prior_state
+
+    current_state = read_source_state(paths.source_state_path)
+    assert current_state is not None
+    assert current_state.project_uuid == new_project_uuid
+    changed = runner.invoke(
+        app,
+        ["--root", str(tmp_path), "--json", "source", "changed"],
+    )
+    assert changed.exit_code == 0, changed.stdout
 
 
 def test_diff_source_states_detects_modified_added_deleted_and_possible_renames(

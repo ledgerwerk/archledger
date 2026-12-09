@@ -19,7 +19,7 @@ source_refs:
   - pyproject.toml
   - docs/index.md
 kind: deploy
-version: 2
+version: 3
 ---
 
-Developer machine with Python >= 3.10. archledger is installed via `pip install -e .` in a virtual environment. The project directory contains `archledger.toml` at the root. The storage directory (default `.archledger/`) holds sections, records, and build output. No network access, database, or server process is required.
+Developer machine with Python >= 3.11. Archledger is installed via `pip install -e .` in a virtual environment. The project root has a Ledgercore manifest at `.ledger/ledger.toml`, stable settings at `.ledger/archledger/config.toml`, and authoritative Archledger data in `.ledger/archledger/data`. No network access, database, or server process is required.

@@ -51,7 +51,7 @@ scanner = "auto"
 persist mtimes or file sizes. Directory hashes are derived from file hashes.
 
 The archive path is fixed at `.ledger/archledger/data/archive` and is used by
-`archledger archive` and `archledger doctor --repair` to preserve
+`archledger record archive` and `archledger doctor --repair` to preserve
 ledger-number history without renumbering.
 
 ## ID segment modes
