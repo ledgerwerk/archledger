@@ -13,15 +13,16 @@ audience: null
 scopes: []
 source_refs: []
 paths:
-- pyproject.toml
-- .github/workflows/tests.yml
+  - pyproject.toml
+  - .github/workflows/tests.yml
 issues: []
 prs: []
 sources:
-- tl:task-0055
+  - tl:task-0055
 contributors: []
 breaking: true
 internal: false
 order: 3
 ---
+
 The test matrix covers Python 3.11 through 3.15.

@@ -40,35 +40,35 @@ Detailed agent guidance lives in `docs/agent-workflow.md`.
 
 ## Requirements Overview
 
-| Title | Priority | Source | Stakeholders | Quality goals |
-| --- | --- | --- | --- | --- |
-| Project initialization creates archledger workspace structure | must | archledger CLI behavior and repository implementation |  |  |
-| File-based source model uses editable records | must | archledger CLI behavior and repository implementation |  |  |
-| Record creation enforces schema and unique ids | must | archledger CLI behavior and repository implementation |  |  |
-| Read current architecture model without export | must | archledger CLI behavior and repository implementation |  |  |
-| Native build requires no external converter tools | must | archledger CLI behavior and repository implementation |  |  |
-| Multi-format export supports configured converter tools | must | archledger CLI behavior and repository implementation |  |  |
-| Source tracking reports changes impacts and unlinked files | must | archledger CLI behavior and repository implementation |  |  |
-| Path safety prevents writes outside allowed roots | must | archledger CLI behavior and repository implementation |  |  |
-| CLI provides stable machine-readable JSON output | must | archledger CLI behavior and repository implementation |  |  |
-| Local-first operation requires no network services | must | archledger CLI behavior and repository implementation |  |  |
-| Agent context and trace queries return focused architecture evidence | must | Agent context and trace implementation |  |  |
+| Title                                                                | Priority | Source                                                | Stakeholders | Quality goals |
+| -------------------------------------------------------------------- | -------- | ----------------------------------------------------- | ------------ | ------------- |
+| Project initialization creates archledger workspace structure        | must     | archledger CLI behavior and repository implementation |              |               |
+| File-based source model uses editable records                        | must     | archledger CLI behavior and repository implementation |              |               |
+| Record creation enforces schema and unique ids                       | must     | archledger CLI behavior and repository implementation |              |               |
+| Read current architecture model without export                       | must     | archledger CLI behavior and repository implementation |              |               |
+| Native build requires no external converter tools                    | must     | archledger CLI behavior and repository implementation |              |               |
+| Multi-format export supports configured converter tools              | must     | archledger CLI behavior and repository implementation |              |               |
+| Source tracking reports changes impacts and unlinked files           | must     | archledger CLI behavior and repository implementation |              |               |
+| Path safety prevents writes outside allowed roots                    | must     | archledger CLI behavior and repository implementation |              |               |
+| CLI provides stable machine-readable JSON output                     | must     | archledger CLI behavior and repository implementation |              |               |
+| Local-first operation requires no network services                   | must     | archledger CLI behavior and repository implementation |              |               |
+| Agent context and trace queries return focused architecture evidence | must     | Agent context and trace implementation                |              |               |
 
 ## Quality Goals
 
-| Title | Priority | Scenario |
-| --- | --- | --- |
-| Maintainability | 1 | A developer can add a new record type with template, model mapping, and CLI alias in under 30 minutes, touching at most three files. |
-| Reproducibility | 1 | Given the same set of accepted records, archledger build produces byte-identical output regardless of the host machine or locale. |
-| Traceability | 1 | Every architecture record links to source evidence (file paths, CLI commands, test names) so that a reviewer can trace any documented decision back to code within two clicks. |
+| Title           | Priority | Scenario                                                                                                                                                                       |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Maintainability | 1        | A developer can add a new record type with template, model mapping, and CLI alias in under 30 minutes, touching at most three files.                                           |
+| Reproducibility | 1        | Given the same set of accepted records, archledger build produces byte-identical output regardless of the host machine or locale.                                              |
+| Traceability    | 1        | Every architecture record links to source evidence (file paths, CLI commands, test names) so that a reviewer can trace any documented decision back to code within two clicks. |
 
 ## Stakeholders
 
-| Title | Contact | Expectations |
-| --- | --- | --- |
-| Coding Agent | Project repository and agent harness | JSON CLI output for machine parsing, Deterministic builds for CI pipelines, Seed preset for quick bootstrap, Skill file (SKILL.md) for agent protocol |
-| Developer | Project repository | Simple installation via pip, Clear CLI commands for init, new, check, build, Human-readable Markdown records easy to edit in any text editor |
-| Architect | Project repository | Structured arc42 sections with deterministic ordering, ADR records with Context/Decision/Consequences validation, Quality scenarios with measurable response measures, Cross-references between building blocks, ADRs, risks, and glossary terms |
+| Title        | Contact                              | Expectations                                                                                                                                                                                                                                     |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Coding Agent | Project repository and agent harness | JSON CLI output for machine parsing, Deterministic builds for CI pipelines, Seed preset for quick bootstrap, Skill file (SKILL.md) for agent protocol                                                                                            |
+| Developer    | Project repository                   | Simple installation via pip, Clear CLI commands for init, new, check, build, Human-readable Markdown records easy to edit in any text editor                                                                                                     |
+| Architect    | Project repository                   | Structured arc42 sections with deterministic ordering, ADR records with Context/Decision/Consequences validation, Quality scenarios with measurable response measures, Cross-references between building blocks, ADRs, risks, and glossary terms |
 
 # Architecture Constraints
 
@@ -92,9 +92,9 @@ Archledger supports Python >= 3.11 and tests Python 3.11 through 3.15 in CI. Mar
 - **Archledger remains an isolated architecture ledger**
   - Impact: Archledger stores only architecture records, links, and source evidence; behavior specifications and cross-ledger workflow policy remain external.
   - Notes: Archledger is the source-first ledger for architecture records, arc42 sections,
-record links, and source or test evidence. It does not own behavior-specification
-artifacts, execute BDD workflows, enforce software-development lifecycle policy,
-or interpret relationships between independent ledgers.
+    record links, and source or test evidence. It does not own behavior-specification
+    artifacts, execute BDD workflows, enforce software-development lifecycle policy,
+    or interpret relationships between independent ledgers.
 
 External artifacts may be referenced through opaque links or source references.
 Semantic coordination belongs to an external organizer. Behavior specifications
@@ -413,7 +413,7 @@ The migration module converts source fragments from one dialect to another. Curr
 
 **Parent:** block-0041
 **Interfaces:** load_project_config(), build_default_project_config(), render_project_config(), ProjectConfig dataclass
-**Location:** archledger/config/__init__.py, archledger/config/model.py, archledger/config/parse.py, archledger/config/render.py
+**Location:** archledger/config/**init**.py, archledger/config/model.py, archledger/config/parse.py, archledger/config/render.py
 
 The `config` subpackage owns all project configuration concerns. `config/model.py` defines frozen dataclasses for each configuration domain: `SourceConfig`, `BuildConfig` (with nested `BuildOutputConfig`), `Arc42Config`, `SkillConfig`, `TrackingConfig`, and the unified `ProjectConfig` facade that composes them via properties. It also exports public allowed-value constants (`VALID_BUILD_CONVERTERS`, `VALID_DIAGRAM_RENDERERS`, `VALID_DIAGRAM_TYPES`, `VALID_DIAGRAM_IMAGE_FORMATS`, `VALID_TRACKING_SCANNERS`) shared by `parse.py`, `render.py`, and `cli.py`.
 
@@ -707,6 +707,7 @@ See the [Deployment Topology diagram](#diagram-al_diagram_0063) for a visual ove
 Archledger has no server component. It runs as a local CLI on developer machines
 and CI runners. Ledgercore owns the project manifest at `.ledger/ledger.toml`;
 Archledger settings and data are under `.ledger/archledger`.
+
 ```textdiagram
 ┌─ Developer Machine ───────────────────────────────────────────┐
 │                                                               │
@@ -895,7 +896,6 @@ Format: `<prefix>_<segment>_<number>` (e.g., `adr-0077`, `block-0042`). The segm
 
 Key architectural decisions: dual-source support (Markdown and AsciiDoc as first-class formats), Markdown/AsciiDoc records with YAML front matter as the storage format, Typer as the CLI framework, Jinja2 for document rendering, and optional external converters for multi-format export. Each decision was driven by the goals of maintainability, traceability, and reproducibility.
 
-
 ## Use Markdown/AsciiDoc records with YAML front matter
 
 **Document version:** 7
@@ -922,7 +922,6 @@ Negative: no referential integrity enforced at write time (only at check time). 
 - Structurizr DSL: requires Java tooling, not Markdown-first.
 - Markdown only: excludes AsciiDoc communities and their tooling ecosystem.
 
-
 ## Typer CLI over argparse or Click
 
 **Document version:** 7
@@ -946,7 +945,6 @@ Negative: Typer adds a dependency. Some advanced CLI patterns require working ar
 - argparse: built-in, but verbose and lacks type-annotated commands.
 - Click: mature and flexible, but decorator-heavy and less type-annotated.
 - docopt: declarative but less structured for subcommands.
-
 
 ## Jinja2 for document rendering
 
@@ -972,7 +970,6 @@ Negative: complex rendering logic is split between the template and Python helpe
 - Mako: less common in this space, different syntax.
 - Static site generator (MkDocs, Sphinx): heavier dependency, not designed for single-document output.
 
-
 ## Use SHA-256-only source-state file entries plus directory hashes
 
 **Document version:** 7
@@ -992,7 +989,6 @@ Improves determinism and avoids unstable file-size/mtime dependence; requires co
 ## Alternatives considered
 
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
-
 
 ## Config v7 and source schema v2 are the release baseline
 
@@ -1015,7 +1011,6 @@ Strict checks are consistent; migration effort is required for older local recor
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
 - Separate config version for each new field: rejected because it would proliferate minor versions; bundling ID format changes into v7 is cleaner.
 
-
 ## Native builds require no external tools
 
 **Document version:** 7
@@ -1035,7 +1030,6 @@ Improves portability; non-native formats remain optional.
 ## Alternatives considered
 
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
-
 
 ## Non-native exports delegate to pandoc or asciidoctor
 
@@ -1057,7 +1051,6 @@ Clear dependency errors are required when tools are missing.
 
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
 
-
 ## Output path resolution remains bounded to configured roots
 
 **Document version:** 7
@@ -1077,7 +1070,6 @@ Safer defaults; invalid paths fail early with explicit diagnostics.
 ## Alternatives considered
 
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
-
 
 ## Source refs use relative POSIX paths without parent traversal
 
@@ -1099,7 +1091,6 @@ Traceability links stay portable and secure; invalid refs are rejected.
 
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
 
-
 ## Storage counters are metadata and can be recomputed
 
 **Document version:** 7
@@ -1119,7 +1110,6 @@ Repair/recount operations can restore consistency without data loss.
 ## Alternatives considered
 
 - Keep legacy behavior unchanged: rejected because it leaves release-critical ambiguity.
-
 
 ## Multi-type diagram support with text as default
 
@@ -1142,7 +1132,6 @@ Text diagrams are immediately readable in source, Git diffs, terminal output, an
 - Keep Mermaid as sole diagram type: rejected because it prevents readable text-based diagrams that work without a renderer.
 - Support only text diagrams: rejected because Mermaid is better suited for certain diagram categories (sequence, state).
 - Make `unicode` the default: rejected because `text` has broader terminal and font compatibility.
-
 
 ## Config v7 adds configurable ID prefix, width, and segment mode
 
@@ -1178,7 +1167,6 @@ The `init` command accepts `--id-prefix`, `--id-width`, and `--id-segment-mode` 
 - Separate ID format file: rejected because it would add a new file for a small set of fields that belong alongside other project configuration.
 - Hardcoded prefix/width only: rejected because it would not support multi-project disambiguation or type-derived segments.
 
-
 ## Renumber command is dry-run by default
 
 **Document version:** 7
@@ -1210,7 +1198,6 @@ When `--apply` is used, the renumber service:
 - Apply by default with `--dry-run`: rejected because the safer convention (default no-op) reduces accident risk.
 - Interactive confirmation: rejected because the CLI is designed for both human and agent use; a flag is more machine-friendly.
 
-
 ## Segmented IDs embed type-derived tokens in the ID string
 
 **Document version:** 7
@@ -1238,7 +1225,6 @@ The global numeric sequence is preserved: numbering remains sequential across al
 
 - Per-type counters: rejected because it would break the single global sequence invariant and complicate renumbering.
 - Opaque hash segments: rejected because they would not be human-readable.
-
 
 ## Unify CLI commands and Ledgercore storage migration
 
@@ -1277,31 +1263,29 @@ moved manually.
 
 The top quality scenarios address deterministic builds and agent-friendly CLI interaction. These directly support the quality goals of reproducibility, maintainability, and traceability.
 
-
-
 ## Quality Requirements Overview
 
-| Title | Category | Measure | Scenarios |
-| --- | --- | --- | --- |
-| Deterministic native build output | reliability | Byte-identical output for equal accepted records and deterministic date source. | quality-0093, quality-0101 |
-| Fast check and build on small repositories | performance | check/build complete in under 5s on representative small repositories. | quality-0101 |
-| Safe path validation | safety | Path escape attempts are rejected with explicit errors. | quality-0099 |
-| Clear converter failure diagnostics | operability | Converter failures identify missing tool and installation hint. | quality-0095 |
-| JSON output stability | compatibility | JSON payload keys for stable commands remain backward compatible. | quality-0100 |
-| Source tracking correctness | correctness | Source tracking reports file and impact deltas accurately. | quality-0097 |
+| Title                                      | Category      | Measure                                                                         | Scenarios                  |
+| ------------------------------------------ | ------------- | ------------------------------------------------------------------------------- | -------------------------- |
+| Deterministic native build output          | reliability   | Byte-identical output for equal accepted records and deterministic date source. | quality-0093, quality-0101 |
+| Fast check and build on small repositories | performance   | check/build complete in under 5s on representative small repositories.          | quality-0101               |
+| Safe path validation                       | safety        | Path escape attempts are rejected with explicit errors.                         | quality-0099               |
+| Clear converter failure diagnostics        | operability   | Converter failures identify missing tool and installation hint.                 | quality-0095               |
+| JSON output stability                      | compatibility | JSON payload keys for stable commands remain backward compatible.               | quality-0100               |
+| Source tracking correctness                | correctness   | Source tracking reports file and impact deltas accurately.                      | quality-0097               |
 
 ## Quality Scenarios
 
-| Title | Quality | Stimulus | Response measure |
-| --- | --- | --- | --- |
-| Build produces identical output for identical inputs | reliability | Runs archledger build twice on the same set of accepted records | Zero lines of diff between the two output files |
-| Agent can create and validate records via CLI | usability | Agent creates a new black-box record and validates it via check --json | Zero human interventions required; all operations complete via CLI invocations with exit code 0 |
-| Native build does not require converters | portability | User runs native markdown/asciidoc build on a clean Python environment. | Exit code 0 and no converter invocation. |
-| Missing converter fails clearly | operability | User requests PDF/DOCX without required converter installed. | Exit code non-zero with actionable diagnostic. |
-| Source tracking detects rename | traceability | A tracked file is renamed with unchanged contents. | `source changed --json` includes at least one rename candidate with source/target paths and confidence >= 0.5. |
-| Output path cannot escape build directory | safety | Config or CLI sets an escaping output path such as ../architecture.md. | Invalid escaping output path causes non-zero exit and an error mentioning root-bound path validation. |
-| Agent can read model without build | usability | Agent runs archledger read --json --body after source edits. | `archledger read --json --body` exits 0 and creates 0 build output files. |
-| Config v7 and source schema v2 records validate strictly | maintainability | Repository records include schema_version/date/body_format in source schema v2. | archledger check --strict exits 0. |
+| Title                                                    | Quality         | Stimulus                                                                        | Response measure                                                                                               |
+| -------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Build produces identical output for identical inputs     | reliability     | Runs archledger build twice on the same set of accepted records                 | Zero lines of diff between the two output files                                                                |
+| Agent can create and validate records via CLI            | usability       | Agent creates a new black-box record and validates it via check --json          | Zero human interventions required; all operations complete via CLI invocations with exit code 0                |
+| Native build does not require converters                 | portability     | User runs native markdown/asciidoc build on a clean Python environment.         | Exit code 0 and no converter invocation.                                                                       |
+| Missing converter fails clearly                          | operability     | User requests PDF/DOCX without required converter installed.                    | Exit code non-zero with actionable diagnostic.                                                                 |
+| Source tracking detects rename                           | traceability    | A tracked file is renamed with unchanged contents.                              | `source changed --json` includes at least one rename candidate with source/target paths and confidence >= 0.5. |
+| Output path cannot escape build directory                | safety          | Config or CLI sets an escaping output path such as ../architecture.md.          | Invalid escaping output path causes non-zero exit and an error mentioning root-bound path validation.          |
+| Agent can read model without build                       | usability       | Agent runs archledger read --json --body after source edits.                    | `archledger read --json --body` exits 0 and creates 0 build output files.                                      |
+| Config v7 and source schema v2 records validate strictly | maintainability | Repository records include schema_version/date/body_format in source schema v2. | archledger check --strict exits 0.                                                                             |
 
 # Risks and Technical Debt
 
@@ -1309,22 +1293,22 @@ Primary risks: documentation can drift from implementation (mitigated by source 
 
 ## Risk Overview
 
-| Title | Severity | Probability | Mitigation | Notes |
-| --- | --- | --- | --- | --- |
-| Documentation drifts from implementation | medium | medium | Run archledger check in CI to detect stale or placeholder records. Use source tracking (snapshot/changed) to detect impacted records. Encourage agents to update records when modifying code and to maintain source_refs on records. | Architecture records describe the system at a point in time. As the codebase evolves, records may become stale or inaccurate. The `check` command detects placeholder text and missing fields, but cannot detect semantic drift. The source tracking subsystem (`snapshot`/`changed`) with `source_refs` on records provides file-level change-to-record linkage, enabling agents to identify which documentation needs updating when code changes. |
-| Counter collisions on rapid record creation | medium | medium | Use archledger archive instead of deleting numbered fragments, and run archledger doctor --repair to restore missing IDs as tombstones and recompute storage.yaml next_number. | The storage metadata file tracks the next ledger number. If metadata becomes stale or numbered fragments are manually deleted, new records can collide with existing history. `archledger doctor --repair` recomputes `storage.yaml.next_number` and creates archive tombstones for missing non-section IDs so numbering stays gapless without renumbering existing records. |
-| External converter tools unavailable in CI or developer environments | medium | low | Native builds (Markdown-to-Markdown, AsciiDoc-to-AsciiDoc) require no external tools. Non-native formats fail gracefully with clear install instructions. CI can pre-install pandoc and asciidoctor gems. | The converter layer depends on external tools (pandoc, asciidoctor, asciidoctor-pdf) for non-native output formats. These tools may not be available in all environments. When a tool is missing, the build fails with a clear error message and installation instructions. Native builds always work without external dependencies. |
+| Title                                                                | Severity | Probability | Mitigation                                                                                                                                                                                                                           | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Documentation drifts from implementation                             | medium   | medium      | Run archledger check in CI to detect stale or placeholder records. Use source tracking (snapshot/changed) to detect impacted records. Encourage agents to update records when modifying code and to maintain source_refs on records. | Architecture records describe the system at a point in time. As the codebase evolves, records may become stale or inaccurate. The `check` command detects placeholder text and missing fields, but cannot detect semantic drift. The source tracking subsystem (`snapshot`/`changed`) with `source_refs` on records provides file-level change-to-record linkage, enabling agents to identify which documentation needs updating when code changes. |
+| Counter collisions on rapid record creation                          | medium   | medium      | Use archledger archive instead of deleting numbered fragments, and run archledger doctor --repair to restore missing IDs as tombstones and recompute storage.yaml next_number.                                                       | The storage metadata file tracks the next ledger number. If metadata becomes stale or numbered fragments are manually deleted, new records can collide with existing history. `archledger doctor --repair` recomputes `storage.yaml.next_number` and creates archive tombstones for missing non-section IDs so numbering stays gapless without renumbering existing records.                                                                        |
+| External converter tools unavailable in CI or developer environments | medium   | low         | Native builds (Markdown-to-Markdown, AsciiDoc-to-AsciiDoc) require no external tools. Non-native formats fail gracefully with clear install instructions. CI can pre-install pandoc and asciidoctor gems.                            | The converter layer depends on external tools (pandoc, asciidoctor, asciidoctor-pdf) for non-native output formats. These tools may not be available in all environments. When a tool is missing, the build fails with a clear error message and installation instructions. Native builds always work without external dependencies.                                                                                                                |
 
 # Glossary
 
 Domain and technical terms used throughout the architecture documentation.
 
-| Term | Definition |
-| --- | --- |
-| Architecture Record | A Markdown or AsciiDoc file with YAML front matter that describes one architecture element: a requirement, stakeholder, quality goal, constraint, context interface, strategy item, building block, runtime scenario, infrastructure, concept, ADR, quality requirement, quality scenario, risk, or glossary term. |
-| arc42 | A template for architecture documentation created by Dr. Gernot Starke. It defines 12 sections: introduction and goals, constraints, context and scope, solution strategy, building block view, runtime view, deployment view, cross-cutting concepts, architecture decisions, quality requirements, risks and technical debt, and glossary. archledger follows this structure. |
-| Front Matter | The YAML block at the top of a Markdown record file, delimited by ---, containing machine-readable metadata fields. Parsed by archledger's frontmatter module to populate the ArchitectureRecord dataclass. |
-| Storage Directory | The Ledgercore-resolved root for authoritative Archledger data. The canonical project-local path is `.ledger/archledger/data`; it contains records, sections, profiles, and storage metadata. Stable settings are in `.ledger/archledger/config.toml`, while `.ledger/ledger.toml` owns project identity and mount registration. |
-| Dialect | A source format abstraction that defines how to render markup elements (headings, tables, bullets, strong text). archledger provides MarkdownDialect and AsciiDocDialect. |
-| Source Ref | A traceability link from an architecture record to a source code artifact. Source refs have a path (relative to workspace root), optional symbols, and an optional reason. They enable change impact analysis. |
-| Source State | A SHA-256 baseline snapshot used by `archledger source changed` to detect modified, added, deleted, and possibly renamed files. It is stored at the configured `tracking.state_file` under `.ledger/archledger/data` (default path `.ledger/archledger/data/source-state.json`). |
+| Term                | Definition                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture Record | A Markdown or AsciiDoc file with YAML front matter that describes one architecture element: a requirement, stakeholder, quality goal, constraint, context interface, strategy item, building block, runtime scenario, infrastructure, concept, ADR, quality requirement, quality scenario, risk, or glossary term.                                                              |
+| arc42               | A template for architecture documentation created by Dr. Gernot Starke. It defines 12 sections: introduction and goals, constraints, context and scope, solution strategy, building block view, runtime view, deployment view, cross-cutting concepts, architecture decisions, quality requirements, risks and technical debt, and glossary. archledger follows this structure. |
+| Front Matter        | The YAML block at the top of a Markdown record file, delimited by ---, containing machine-readable metadata fields. Parsed by archledger's frontmatter module to populate the ArchitectureRecord dataclass.                                                                                                                                                                     |
+| Storage Directory   | The Ledgercore-resolved root for authoritative Archledger data. The canonical project-local path is `.ledger/archledger/data`; it contains records, sections, profiles, and storage metadata. Stable settings are in `.ledger/archledger/config.toml`, while `.ledger/ledger.toml` owns project identity and mount registration.                                                |
+| Dialect             | A source format abstraction that defines how to render markup elements (headings, tables, bullets, strong text). archledger provides MarkdownDialect and AsciiDocDialect.                                                                                                                                                                                                       |
+| Source Ref          | A traceability link from an architecture record to a source code artifact. Source refs have a path (relative to workspace root), optional symbols, and an optional reason. They enable change impact analysis.                                                                                                                                                                  |
+| Source State        | A SHA-256 baseline snapshot used by `archledger source changed` to detect modified, added, deleted, and possibly renamed files. It is stored at the configured `tracking.state_file` under `.ledger/archledger/data` (default path `.ledger/archledger/data/source-state.json`).                                                                                                |

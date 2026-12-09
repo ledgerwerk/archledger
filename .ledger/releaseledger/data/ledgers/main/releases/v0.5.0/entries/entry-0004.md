@@ -13,18 +13,19 @@ audience: null
 scopes: []
 source_refs: []
 paths:
-- ARCHITECTURE.md
-- README.md
-- docs/cli.md
-- docs/release-process.md
-- skills/archledger/SKILL.md
+  - ARCHITECTURE.md
+  - README.md
+  - docs/cli.md
+  - docs/release-process.md
+  - skills/archledger/SKILL.md
 issues: []
 prs: []
 sources:
-- tl:task-0055
+  - tl:task-0055
 contributors: []
 breaking: false
 internal: false
 order: 4
 ---
+
 The README installation example, first-class command guidance, and release gate now reflect current workflows.

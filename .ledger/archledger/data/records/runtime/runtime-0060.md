@@ -12,8 +12,7 @@ participants:
   - Repository Layer
   - Storage Layer
 trigger: User invokes `archledger init` in a project directory
-result:
-  Ledgercore project registration and Archledger configuration are present; the canonical data mount has 12 section files and 16 record directories.
+result: Ledgercore project registration and Archledger configuration are present; the canonical data mount has 12 section files and 16 record directories.
 source_refs:
   - archledger/cli.py
   - archledger/config/render.py

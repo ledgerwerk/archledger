@@ -24,6 +24,7 @@ version: 2
 Archledger has no server component. It runs as a local CLI on developer machines
 and CI runners. Ledgercore owns the project manifest at `.ledger/ledger.toml`;
 Archledger settings and data are under `.ledger/archledger`.
+
 ```textdiagram
 ┌─ Developer Machine ───────────────────────────────────────────┐
 │                                                               │

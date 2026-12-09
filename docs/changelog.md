@@ -7,11 +7,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [v0.5.0] - Unreleased
+
 ### Added
+
 - Added a best-effort Git diff summary to build results, scoped to the Archledger workspace
 - Added a backed-up reset for source-tracking baselines after project identity migration
 
 ### Changed
+
 - **BREAKING:** Changed the minimum supported Python version to 3.11
 - Documented the canonical Ledgercore layout and CLI command tree
 

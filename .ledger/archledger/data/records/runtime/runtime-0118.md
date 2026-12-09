@@ -15,8 +15,7 @@ participants:
 trigger:
   User invokes `archledger renumber` with optional prefix/width/segment-mode
   options
-result:
-  All architecture files in the canonical data mount are renamed and rewritten; Archledger configuration and storage counters are updated.
+result: All architecture files in the canonical data mount are renamed and rewritten; Archledger configuration and storage counters are updated.
 body_format: markdown
 source_refs:
   - archledger/cli.py
